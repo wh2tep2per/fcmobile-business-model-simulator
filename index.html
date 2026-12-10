@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FC 모바일 진화 기대 수익 시뮬레이터</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans KR"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #090d16;
+      color: #f3f4f6;
+      font-variant-numeric: tabular-nums;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-500 selection:text-slate-950">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-[#0e1525]/95 backdrop-blur border-b border-slate-800/90">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 shrink-0 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-slate-950 font-black text-base shadow-lg shadow-emerald-500/20">
+          FC
+        </div>
+        <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">
+          FC 모바일 진화 기대 수익 시뮬레이터
+        </h1>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Admin-Only Tabs -->
+        <nav class="flex bg-slate-900 p-1 rounded-xl border border-slate-800">
+          <button type="button" onclick="switchMainTab('calculator')" id="tab-btn-calculator"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-500 text-slate-950 transition cursor-pointer">
+            수익 계산기
+          </button>
+          <button type="button" onclick="switchMainTab('pricetable')" id="tab-btn-pricetable"
+            class="hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition cursor-pointer">
+            시세표 조회
+          </button>
+          <button type="button" onclick="switchMainTab('admin')" id="tab-btn-admin"
+            class="hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-amber-400 hover:bg-slate-800 transition cursor-pointer">
+            시세 관리
+          </button>
+        </nav>
+
+        <!-- Single Admin Login Button / Status -->
+        <div id="admin-auth-area" class="flex items-center gap-1.5 sm:gap-2"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- ==================== TAB 1: CALCULATOR ==================== -->
+    <section id="view-calculator" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Left Column: Inputs & Material Slots -->
+      <div class="lg:col-span-7 flex flex-col gap-6 min-w-0">
+
+        <!-- 1. 대상 선수 및 이적시장 거래 조건 (All 6 fields start completely blank) -->
+        <div class="bg-[#121a2d] border border-slate-800 rounded-2xl p-5 shadow-xl">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-5 rounded-full bg-emerald-400"></span>
+              대상 선수 및 이적시장 거래 조건
+            </h2>
+            <span class="text-xs text-slate-400 bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-800">
+              수수료 30%
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+            <!-- 1) 선수 기본 OVR -->
+            <div>
+              <label for="target-ovr" class="block text-xs font-semibold text-slate-300 mb-1.5">선수 기본 OVR</label>
+              <input type="number" id="target-ovr" value="" placeholder="예: 144" min="1" max="200"
+                oninput="recalculateAll()"
+                class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm font-bold text-white placeholder-slate-600" />
+            </div>
+
+            <!-- 2) 구매 진화 등급 (0~14) -->
+            <div>
+              <label for="start-grade" class="block text-xs font-semibold text-slate-300 mb-1.5">구매 진화 등급</label>
+              <select id="start-grade" onchange="handleGradeRangeChange()"
+                class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm font-bold text-white">
+                <option value="" selected>선택 (0~14진)</option>
+              </select>
+            </div>
+
+            <!-- 3) 구매가 (MP) -->
+            <div>
+              <label for="buy-price" class="block text-xs font-semibold text-slate-300 mb-1.5">구매가 (MP)</label>
+              <input type="number" id="buy-price" value="" placeholder="MP 입력" min="0" step="1"
+                oninput="updatePriceHelper('buy-price', 'buy-price-kr'); recalculateAll();"
+                class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm font-bold text-white placeholder-slate-600" />
+              <p id="buy-price-kr" class="text-[11px] text-slate-400 mt-1 min-h-[1rem]"></p>
+            </div>
+
+            <!-- 4) 목표 진화 등급 (1~15) -->
+            <div>
+              <label for="target-grade" class="block text-xs font-semibold text-slate-300 mb-1.5">목표 진화 등급</label>
+              <select id="target-grade" onchange="handleGradeRangeChange()"
+                class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm font-bold text-emerald-400">
+                <option value="" selected>선택 (1~15진)</option>
+              </select>
+            </div>
+
+            <!-- 5) 목표 판매가 (MP) -->
+            <div>
+              <label for="sell-price" class="block text-xs font-semibold text-slate-300 mb-1.5">목표 판매가 (MP)</label>
+              <input type="number" id="sell-price" value="" placeholder="MP 입력" min="0" step="1"
+                oninput="updatePriceHelper('sell-price', 'sell-price-kr'); recalculateAll();"
+                class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm font-bold text-amber-300 placeholder-slate-600" />
+              <p id="sell-price-kr" class="text-[11px] text-amber-400/80 mt-1 min-h-[1rem]"></p>
+            </div>
+
+            <!-- 6) 수수료 페이백 비율 (%) -->
+            <div>
+              <label for="payback-rate" class="block text-xs font-semibold text-slate-300 mb-1.5">수수료 페이백 비율 (%)</label>
+              <div class="relative">
+                <input type="number" id="payback-rate" value="" placeholder="0 ~ 100" min="0" max="100" step="0.1"
+                  oninput="recalculateAll()"
+                  class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm font-bold text-white placeholder-slate-600 pr-8" />
+                <span class="absolute right-3 top-2.5 text-sm font-bold text-slate-400">%</span>
+              </div>
+              <p id="net-payout-rate-text" class="text-[11px] text-emerald-400 mt-1 min-h-[1rem]"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. 투입 진화 재료 구성 -->
+        <div class="bg-[#121a2d] border border-slate-800 rounded-2xl p-5 shadow-xl">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-5 rounded-full bg-teal-400"></span>
+              투입 진화 재료 구성
+            </h2>
+
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-slate-900/90 border border-slate-700/80 px-3 py-1.5 rounded-xl hover:border-teal-400/60 transition">
+              <input type="checkbox" id="per-stage-mode" onchange="togglePerStageMode()"
+                class="w-4 h-4 rounded accent-teal-400 cursor-pointer" />
+              <span class="text-xs font-semibold text-slate-200">진화 구간별로 다른 재료 구성 설정</span>
+            </label>
+          </div>
+
+          <!-- Bulk Fill & Reset Toolbar (No manual "+ 칸 추가" button needed; all max slots render automatically) -->
+          <div class="flex flex-col gap-3 mb-4 bg-slate-900/70 border border-slate-800 rounded-xl p-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="slot-capacity-info" class="text-xs text-slate-400">
+                단계별 최대 투입 가능 칸 수만큼 슬롯이 표시됩니다.
+              </span>
+              <button type="button" onclick="resetMaterialSlots()"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer">
+                전체 공란 초기화
+              </button>
+            </div>
+
+            <!-- 진화 재료 일괄 투입 -->
+            <div class="pt-2.5 border-t border-slate-800/80">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <span class="text-[11px] font-bold text-emerald-300">진화 재료 일괄 투입</span>
+                <select id="bulk-target-scope"
+                  class="hidden bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-bold text-teal-300 focus:outline-none">
+                  <option value="ALL">선택 범위 전체 구간</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                <select id="bulk-ovr" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-emerald-400">
+                  <option value="">재료 OVR</option>
+                </select>
+                <select id="bulk-grade" onchange="handleBulkSameVisibility()" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-emerald-400">
+                  <option value="">진화 등급</option>
+                </select>
+                <select id="bulk-same" onchange="handleBulkSameVisibility()" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-emerald-400">
+                  <option value="X">동일카드 X</option>
+                  <option value="O">동일카드 O</option>
+                </select>
+                <input type="number" id="bulk-same-price" value="" placeholder="동일카드 시세(MP)" min="0"
+                  class="hidden bg-slate-950 border border-amber-500/50 rounded-lg px-2 py-1.5 text-xs font-bold text-amber-200 placeholder-slate-600 focus:outline-none" />
+                <button type="button" onclick="applyBulkMaterials()"
+                  class="col-span-2 sm:col-span-1 py-1.5 px-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold rounded-lg text-xs transition cursor-pointer">
+                  일괄 투입
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Slots Container -->
+          <div id="material-slots-container" class="flex flex-col gap-4"></div>
+        </div>
+      </div>
+
+      <!-- Right Column: Expected Profit Results -->
+      <div class="lg:col-span-5 flex flex-col gap-6 min-w-0">
+        <div class="bg-gradient-to-b from-[#162238] to-[#101726] border border-slate-700/80 rounded-2xl p-5 shadow-2xl lg:sticky lg:top-20">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-5 rounded-full bg-amber-400"></span>
+              진화 기대 수익 결과
+            </h2>
+            <span id="profit-status-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700">
+              입력 대기
+            </span>
+          </div>
+
+          <!-- Missing Data Alert -->
+          <div id="missing-price-alert" class="hidden mb-4 p-3.5 rounded-xl bg-rose-950/75 border border-rose-500/50 text-rose-200 text-xs leading-relaxed">
+            <div class="font-extrabold text-rose-300 mb-1">시세 자료 없음</div>
+            <p id="missing-price-detail">선택한 재료의 시세 표본이 부족하거나 가격이 없어 시세 자료 없음으로 처리됩니다.</p>
+          </div>
+
+          <!-- Trend Estimation Alert -->
+          <div id="trend-price-alert" class="hidden mb-4 p-3 rounded-xl bg-amber-950/50 border border-amber-500/40 text-amber-200 text-xs">
+            <span class="font-bold text-amber-300">추세 예측 반영:</span> 시세표에 없는 조합은 인접 조합의 가격 흐름을 바탕으로 예측 계산했습니다.
+          </div>
+
+          <!-- Net Profit Box -->
+          <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-4 mb-4">
+            <div class="text-xs font-semibold text-slate-400 mb-1">최종 기대 순이익</div>
+            <div id="res-net-profit" class="text-2xl sm:text-3xl font-black text-white tracking-tight">
+              -
+            </div>
+            <div class="flex items-center justify-between mt-2.5 pt-2.5 border-t border-slate-800/80 text-xs gap-2">
+              <span class="text-slate-400 truncate">수익률: <strong id="res-roi" class="text-white">-</strong></span>
+              <span class="text-slate-400 truncate">손익분기 판매가: <strong id="res-breakeven" class="text-amber-300">-</strong></span>
+            </div>
+          </div>
+
+          <!-- Cost & Payout Breakdown -->
+          <div class="space-y-2.5 text-sm mb-5">
+            <div class="flex justify-between items-center py-1.5 border-b border-slate-800/70 gap-2">
+              <span class="text-slate-400 text-xs">판매 실수령액 (<span id="res-payout-pct">-</span>)</span>
+              <span id="res-net-payout" class="font-bold text-white text-right">-</span>
+            </div>
+            <div class="flex justify-between items-center py-1.5 border-b border-slate-800/70 gap-2">
+              <span class="text-slate-400 text-xs">대상 선수 구매가</span>
+              <span id="res-buy-cost" class="font-semibold text-slate-200 text-right">-</span>
+            </div>
+            <div class="flex justify-between items-center py-1.5 border-b border-slate-800/70 gap-2">
+              <span class="text-slate-400 text-xs">기대 진화 재료 총비용</span>
+              <span id="res-mat-cost" class="font-bold text-rose-400 text-right">-</span>
+            </div>
+            <div class="flex justify-between items-center py-1.5 gap-2">
+              <span class="text-slate-400 text-xs">기대 필요 진화 재료 수</span>
+              <span id="res-exp-cards" class="font-bold text-teal-300 text-right">-</span>
+            </div>
+          </div>
+
+          <!-- Stage Breakdown Table (No "기대 시도" or "기대 재료비" column) -->
+          <div>
+            <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2.5 flex items-center justify-between">
+              <span>구간별 성공률 및 기댓값 상세</span>
+              <span class="text-[11px] font-normal text-slate-400">성공 +1 / 실패 -1</span>
+            </h3>
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-900 text-slate-400 border-b border-slate-800">
+                  <tr>
+                    <th class="py-2 px-2.5">구간</th>
+                    <th class="py-2 px-2.5 text-right">1회 성공률</th>
+                    <th class="py-2 px-2.5 text-right">투입 칸수</th>
+                  </tr>
+                </thead>
+                <tbody id="stage-breakdown-body" class="divide-y divide-slate-800/70 bg-slate-950/40">
+                  <tr>
+                    <td colspan="3" class="py-4 px-3 text-center text-slate-500">조건과 진화 재료를 입력하면 구간별 결과가 표시됩니다.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ADMIN-ONLY PRICE TABLE VIEW ==================== -->
+    <section id="view-pricetable" class="hidden">
+      <div class="bg-[#121a2d] border border-slate-800 rounded-2xl p-5 shadow-xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-lg font-bold text-white">피모북 진화재료 시세표 (관리자 전용)</h2>
+            <p class="text-xs text-slate-400 mt-0.5">계산 시 등록된 가격의 85%가 적용되며, 표본 부족·가격 없음은 '시세 자료 없음'으로 처리됩니다.</p>
+          </div>
+          <input type="number" id="filter-ovr-input" placeholder="OVR 검색 (예: 141)" oninput="renderPublicPriceTable()"
+            class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-emerald-400 focus:outline-none" />
+        </div>
+        <div id="public-price-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ADMIN-ONLY PRICE & FIREBASE MANAGEMENT ==================== -->
+    <section id="view-admin" class="hidden flex-col gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- OCR Image Upload Card -->
+        <div class="bg-[#121a2d] border border-amber-500/30 rounded-2xl p-5 shadow-xl">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base font-bold text-amber-400">시세 이미지 업로드 (OCR 인식)</h2>
+            <span class="text-[11px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded font-bold">관리자</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed mb-4">
+            피모북 진화재료 가격동향 및 '자세히' 조합 화면 스크린샷을 업로드하면 시세 항목을 추출해 반영합니다.
+          </p>
+
+          <label class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-slate-700 hover:border-amber-400 rounded-2xl bg-slate-950/60 cursor-pointer transition">
+            <div class="flex flex-col items-center justify-center px-4 text-center">
+              <p class="text-xs font-bold text-slate-200">시세 스크린샷 선택 (여러 장 가능)</p>
+              <p class="text-[11px] text-slate-400 mt-1">가격 수치, 표본 부족, 가격 없음 자동 판별</p>
+            </div>
+            <input id="ocr-file-input" type="file" accept="image/*" multiple class="hidden" onchange="handleOcrImageUpload(event)" />
+          </label>
+
+          <div id="ocr-status-box" class="hidden mt-4 p-3.5 rounded-xl bg-slate-950 border border-slate-800">
+            <div class="flex items-center justify-between text-xs mb-2">
+              <span id="ocr-progress-label" class="font-bold text-amber-300">분석 중...</span>
+              <span id="ocr-progress-pct" class="text-slate-400">0%</span>
+            </div>
+            <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+              <div id="ocr-progress-bar" class="bg-amber-400 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div id="ocr-preview-area" class="hidden mt-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-emerald-400">추출 항목 (<span id="ocr-parsed-count">0</span>건)</span>
+              <button type="button" onclick="commitOcrResults()" class="px-3 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold rounded-lg text-xs transition cursor-pointer">
+                시세표에 반영
+              </button>
+            </div>
+            <div id="ocr-preview-list" class="max-h-48 overflow-y-auto space-y-1.5 text-xs bg-slate-950 p-2.5 rounded-xl border border-slate-800"></div>
+          </div>
+        </div>
+
+        <!-- Firebase Sync Configuration Card -->
+        <div class="bg-[#121a2d] border border-slate-800 rounded-2xl p-5 shadow-xl">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base font-bold text-white">Firebase 클라우드 동기화 설정</h2>
+            <span id="firebase-status-badge" class="text-[11px] bg-slate-800 text-slate-300 px-2.5 py-1 rounded-lg font-bold">
+              로컬 저장소 모드
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed mb-3">
+            기본 <code class="text-emerald-400">firebaseConfig</code>가 내장되어 자동 연결됩니다. 다른 프로젝트로 변경할 때만 아래 JSON을 수정해 저장하세요.
+          </p>
+
+          <textarea id="firebase-config-input" rows="4" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "storageBucket": "...", "messagingSenderId": "...", "appId": "..."}'
+            class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs font-mono text-slate-200 focus:border-emerald-400 focus:outline-none mb-3"></textarea>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="saveFirebaseConfig()" class="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold rounded-xl text-xs transition cursor-pointer">
+              Firebase 연결 저장
+            </button>
+            <button type="button" onclick="clearFirebaseConfig()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold rounded-xl text-xs transition cursor-pointer">
+              기본 설정 복원
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Manual Price Editor -->
+      <div class="bg-[#121a2d] border border-slate-800 rounded-2xl p-5 shadow-xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-base font-bold text-white">시세 항목 수동 추가 및 수정</h3>
+            <p class="text-xs text-slate-400">조합별 피모북 기준 가격(MP) 또는 '표본 부족', '가격 없음'을 직접 입력·수정합니다.</p>
+          </div>
+          <button type="button" onclick="resetDefaultPrices()" class="px-3 py-1.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 rounded-xl text-xs font-bold transition cursor-pointer">
+            초기 시세 복원
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 bg-slate-900/80 p-3.5 rounded-xl border border-slate-800 mb-4">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">완성 재료 OVR</label>
+            <input type="number" id="admin-add-target-ovr" placeholder="예: 141" min="100" max="180"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-bold text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">카드 기본 OVR</label>
+            <input type="number" id="admin-add-base-ovr" placeholder="예: 136" min="100" max="180"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-bold text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">카드 진화 등급</label>
+            <select id="admin-add-grade" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-bold text-white">
+              <option value="" selected>선택</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">가격(MP) 또는 상태</label>
+            <input type="text" id="admin-add-price" placeholder="숫자 또는 표본 부족/가격 없음"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-bold text-white" />
+          </div>
+          <div class="col-span-2 sm:col-span-1 flex items-end">
+            <button type="button" onclick="adminAddManualEntry()" class="w-full py-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold rounded-lg text-xs transition cursor-pointer">
+              항목 저장
+            </button>
+          </div>
+        </div>
+
+        <div id="admin-price-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Unified 관리자 로그인 Modal -->
+  <div id="admin-login-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#121a2d] border border-slate-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold text-amber-400">관리자 로그인</h3>
+        <button type="button" onclick="closeAdminLoginModal()" class="text-slate-400 hover:text-white text-xl font-bold leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <p class="text-xs text-slate-400 mb-4">
+        관리자 계정으로 로그인하면 시세표 조회, 이미지 업로드 및 Firebase 설정을 이용할 수 있습니다.
+      </p>
+
+      <form onsubmit="handleAdminLoginSubmit(event)" class="space-y-3.5">
+        <div>
+          <label for="admin-login-id" class="block text-xs font-semibold text-slate-300 mb-1">아이디</label>
+          <input type="text" id="admin-login-id" value="" placeholder="관리자 아이디 입력" required
+            class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-600" />
+        </div>
+        <div>
+          <label for="admin-login-pw" class="block text-xs font-semibold text-slate-300 mb-1">비밀번호</label>
+          <input type="password" id="admin-login-pw" value="" placeholder="비밀번호 입력" required
+            class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-600" />
+        </div>
+        <button type="submit"
+          class="w-full py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold rounded-xl text-sm transition shadow-lg shadow-amber-500/20 cursor-pointer">
+          관리자 로그인
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Optional Firebase SDK Bridge (Firestore Sync with Built-in Default Config) -->
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const DEFAULT_FIREBASE_CONFIG = {
+      "apiKey": "AIzaSyADT5omJEyDHGf2qhHAcvAwUQgMLOkSd4U",
+      "authDomain": "fc-mobile-business-model.firebaseapp.com",
+      "projectId": "fc-mobile-business-model",
+      "storageBucket": "fc-mobile-business-model.firebasestorage.app",
+      "messagingSenderId": "311039473059",
+      "appId": "1:311039473059:web:54542d7544b616f06ed616"
+    };
+    window.DEFAULT_FIREBASE_CONFIG = DEFAULT_FIREBASE_CONFIG;
+
+    window.getActiveFirebaseConfig = function() {
+      const savedCfg = localStorage.getItem("fcm_firebase_config");
+      if (savedCfg) {
+        try {
+          const parsed = JSON.parse(savedCfg);
+          if (parsed && parsed.apiKey && parsed.projectId) {
+            return parsed;
+          }
+        } catch (e) {}
+      }
+      return DEFAULT_FIREBASE_CONFIG;
+    };
+
+    window.FirebaseBridge = {
+      db: null,
+      unsub: null,
+      init(config) {
+        try {
+          if (!config || !config.apiKey || !config.projectId) return false;
+          const appName = "fcm_evo_sim_app_" + config.projectId;
+          const existing = getApps().find(a => a.name === appName);
+          const app = existing || initializeApp(config, appName);
+          this.db = getFirestore(app);
+          this.listenSharedPrices();
+          return true;
+        } catch (err) {
+          console.error("Firebase init failed:", err);
+          return false;
+        }
+      },
+      async pushPrices(priceData) {
+        if (!this.db) return;
+        try {
+          await setDoc(doc(this.db, "fcmobile_sim", "market_prices"), {
+            data: JSON.stringify(priceData),
+            updatedAt: Date.now()
+          });
+        } catch (err) {
+          console.error("Firebase pushPrices failed:", err);
+        }
+      },
+      listenSharedPrices() {
+        if (!this.db) return;
+        if (this.unsub) this.unsub();
+        this.unsub = onSnapshot(doc(this.db, "fcmobile_sim", "market_prices"), (snap) => {
+          if (snap.exists() && snap.data().data) {
+            try {
+              window.syncMarketPricesFromCloud(JSON.parse(snap.data().data));
+            } catch (e) {}
+          }
+        });
+      }
+    };
+
+    const initialConfig = window.getActiveFirebaseConfig();
+    if (window.FirebaseBridge.init(initialConfig)) {
+      window.updateFirebaseStatusUI(true);
+    }
+    const cfgTextarea = document.getElementById("firebase-config-input");
+    if (cfgTextarea) {
+      cfgTextarea.value = JSON.stringify(initialConfig, null, 2);
+    }
+  </script>
+
+  <script>
+    /***********************************************************************
+     * 1. EVOLUTION STAGE METADATA & OFFICIAL PROBABILITY TABLES (0>1 ~ 14>15)
+     ***********************************************************************/
+    const STAGE_META = [
+      { stage: 0, label: "0 → 1진", maxSlots: 1, fullProb: 100.0 },
+      { stage: 1, label: "1 → 2진", maxSlots: 2, fullProb: 100.0 },
+      { stage: 2, label: "2 → 3진", maxSlots: 3, fullProb: 100.0 },
+      { stage: 3, label: "3 → 4진", maxSlots: 4, fullProb: 100.0 },
+      { stage: 4, label: "4 → 5진", maxSlots: 5, fullProb: 100.0 },
+      { stage: 5, label: "5 → 6진", maxSlots: 6, fullProb: 100.0 },
+      { stage: 6, label: "6 → 7진", maxSlots: 6, fullProb: 60.0 },
+      { stage: 7, label: "7 → 8진", maxSlots: 6, fullProb: 50.0 },
+      { stage: 8, label: "8 → 9진", maxSlots: 6, fullProb: 40.0 },
+      { stage: 9, label: "9 → 10진", maxSlots: 6, fullProb: 30.0 },
+      { stage: 10, label: "10 → 11진", maxSlots: 6, fullProb: 24.0 },
+      { stage: 11, label: "11 → 12진", maxSlots: 9, fullProb: 18.0 },
+      { stage: 12, label: "12 → 13진", maxSlots: 9, fullProb: 12.0 },
+      { stage: 13, label: "13 → 14진", maxSlots: 9, fullProb: 4.0 },
+      { stage: 14, label: "14 → 15진", maxSlots: 9, fullProb: 2.0 },
+    ];
+
+    // Same-card single-slot probability (%) for stage 0..14 and material grade 0..15
+    const SAME_CARD_PROB_TABLE = {
+      0:  [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100],
+      1:  [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100],
+      2:  [66.68, 83.35, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100],
+      3:  [50.00, 62.50, 75.00, 87.50, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100],
+      4:  [40.00, 50.00, 60.00, 70.00, 80.00, 90.00, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100],
+      5:  [33.34, 41.68, 50.02, 58.36, 66.70, 75.04, 83.38, 91.72, 100, 100, 100, 100, 100, 100, 100, 100],
+      6:  [20.00, 25.00, 30.00, 35.00, 40.00, 45.00, 50.00, 55.00, 60.00, 60.00, 60.00, 60.00, 60.00, 60.00, 60.00, 60.00],
+      7:  [16.68, 20.86, 25.04, 29.22, 33.40, 37.58, 41.76, 45.94, 50.00, 50.00, 50.00, 50.00, 50.00, 50.00, 50.00, 50.00],
+      8:  [13.34, 16.68, 20.02, 23.36, 26.70, 30.04, 33.38, 36.72, 40.00, 40.00, 40.00, 40.00, 40.00, 40.00, 40.00, 40.00],
+      9:  [10.00, 12.50, 15.00, 17.50, 20.00, 22.50, 25.00, 27.50, 30.00, 30.00, 30.00, 30.00, 30.00, 30.00, 30.00, 30.00],
+      10: [8.00, 10.00, 12.00, 14.00, 16.00, 18.00, 20.00, 22.00, 24.00, 24.00, 24.00, 24.00, 24.00, 24.00, 24.00, 24.00],
+      11: [4.00, 5.00, 6.00, 7.00, 8.00, 9.00, 10.00, 11.00, 12.00, 13.00, 14.00, 15.00, 16.00, 17.00, 18.00, 18.00],
+      12: [2.68, 3.36, 4.04, 4.72, 5.40, 6.08, 6.76, 7.44, 8.12, 8.80, 9.48, 10.16, 10.84, 11.52, 12.00, 12.00],
+      13: [0.90, 1.14, 1.38, 1.62, 1.86, 2.10, 2.34, 2.58, 2.82, 3.06, 3.30, 3.54, 3.78, 4.00, 4.00, 4.00],
+      14: [0.46, 0.58, 0.70, 0.82, 0.94, 1.06, 1.18, 1.30, 1.42, 1.54, 1.66, 1.78, 1.90, 2.00, 2.00, 2.00],
+    };
+
+    // Different-card base & step parameters across stages 0..14 and OVR diff -10..+10
+    const DIFF_CARD_TABLE = {
+      0: { low11_20: 8.59, rows: { "-10": [10.74, 8.93], "-9": [13.43, 9.62], "-8": [16.78, 10.41], "-7": [20.98, 11.29], "-6": [26.22, 12.30], "-5": [32.77, 13.45], "-4": [40.96, 14.76], "-3": [51.20, 16.27], "-2": [64.00, 18.00], "-1": [80.00, 20.00], "0": [100.00, 25.00], "1": [100.00, 25.00], "2": [100.00, 25.00], "3": [100.00, 25.00], "4": [100.00, 25.00], "5": [100.00, 25.00], "6": [100.00, 25.00], "7": [100.00, 25.00], "8": [100.00, 25.00], "9": [100.00, 25.00], "10": [100.00, 25.00] } },
+      1: { low11_20: 4.30, rows: { "-10": [5.37, 4.47], "-9": [6.72, 4.81], "-8": [8.39, 5.21], "-7": [10.49, 5.65], "-6": [13.11, 6.15], "-5": [16.39, 6.73], "-4": [20.48, 7.38], "-3": [25.60, 8.14], "-2": [32.00, 9.00], "-1": [40.00, 10.00], "0": [50.00, 12.50], "1": [53.75, 13.44], "2": [57.50, 14.38], "3": [61.25, 15.32], "4": [65.00, 16.25], "5": [68.75, 17.19], "6": [72.50, 18.13], "7": [76.25, 19.07], "8": [80.00, 20.00], "9": [83.75, 20.94], "10": [87.50, 21.88] } },
+      2: { low11_20: 2.87, rows: { "-10": [3.58, 2.98], "-9": [4.48, 3.21], "-8": [5.60, 3.47], "-7": [7.00, 3.77], "-6": [8.74, 4.10], "-5": [10.93, 4.49], "-4": [13.66, 4.92], "-3": [17.07, 5.43], "-2": [21.34, 6.00], "-1": [26.67, 6.67], "0": [33.34, 8.34], "1": [36.67, 9.17], "2": [40.00, 10.00], "3": [43.34, 10.84], "4": [46.67, 11.67], "5": [50.00, 12.50], "6": [53.34, 13.34], "7": [56.67, 14.17], "8": [60.00, 15.00], "9": [63.34, 15.84], "10": [66.67, 16.67] } },
+      3: { low11_20: 2.15, rows: { "-10": [2.69, 2.24], "-9": [3.36, 2.41], "-8": [4.20, 2.61], "-7": [5.25, 2.83], "-6": [6.56, 3.08], "-5": [8.20, 3.37], "-4": [10.24, 3.69], "-3": [12.80, 4.07], "-2": [16.00, 4.50], "-1": [20.00, 5.00], "0": [25.00, 6.25], "1": [27.50, 6.88], "2": [30.00, 7.50], "3": [32.50, 8.13], "4": [35.00, 8.75], "5": [37.50, 9.38], "6": [40.00, 10.00], "7": [42.50, 10.63], "8": [45.00, 11.25], "9": [47.50, 11.88], "10": [50.00, 12.50] } },
+      4: { low11_20: 1.72, rows: { "-10": [2.15, 1.79], "-9": [2.69, 1.93], "-8": [3.36, 2.09], "-7": [4.20, 2.26], "-6": [5.25, 2.46], "-5": [6.56, 2.69], "-4": [8.20, 2.96], "-3": [10.24, 3.26], "-2": [12.80, 3.60], "-1": [16.00, 4.00], "0": [20.00, 5.00], "1": [22.00, 5.50], "2": [24.00, 6.00], "3": [26.00, 6.50], "4": [28.00, 7.00], "5": [30.00, 7.50], "6": [32.00, 8.00], "7": [34.00, 8.50], "8": [36.00, 9.00], "9": [38.00, 9.50], "10": [40.00, 10.00] } },
+      5: { low11_20: 1.44, rows: { "-10": [1.79, 1.49], "-9": [2.24, 1.61], "-8": [2.80, 1.74], "-7": [3.50, 1.89], "-6": [4.37, 2.05], "-5": [5.47, 2.25], "-4": [6.83, 2.46], "-3": [8.54, 2.72], "-2": [10.67, 3.00], "-1": [13.34, 3.34], "0": [16.67, 4.17], "1": [18.34, 4.59], "2": [20.00, 5.00], "3": [21.67, 5.42], "4": [23.34, 5.84], "5": [25.00, 6.25], "6": [26.67, 6.67], "7": [28.34, 7.09], "8": [30.00, 7.50], "9": [31.67, 7.92], "10": [33.34, 8.34] } },
+      6: { low11_20: 0.86, rows: { "-10": [1.08, 0.90], "-9": [1.35, 0.97], "-8": [1.68, 1.05], "-7": [2.10, 1.13], "-6": [2.63, 1.23], "-5": [3.28, 1.35], "-4": [4.10, 1.48], "-3": [5.12, 1.63], "-2": [6.40, 1.80], "-1": [8.00, 2.00], "0": [10.00, 2.50], "1": [11.00, 2.75], "2": [12.00, 3.00], "3": [13.00, 3.25], "4": [14.00, 3.50], "5": [15.00, 3.75], "6": [16.00, 4.00], "7": [17.00, 4.25], "8": [18.00, 4.50], "9": [19.00, 4.75], "10": [20.00, 5.00] } },
+      7: { low11_20: 0.72, rows: { "-10": [0.90, 0.75], "-9": [1.12, 0.81], "-8": [1.40, 0.87], "-7": [1.75, 0.95], "-6": [2.19, 1.03], "-5": [2.74, 1.13], "-4": [3.42, 1.23], "-3": [4.27, 1.36], "-2": [5.34, 1.50], "-1": [6.67, 1.67], "0": [8.34, 2.09], "1": [9.17, 2.30], "2": [10.00, 2.50], "3": [10.84, 2.71], "4": [11.67, 2.92], "5": [12.50, 3.13], "6": [13.34, 3.34], "7": [14.17, 3.55], "8": [15.00, 3.75], "9": [15.84, 3.96], "10": [16.67, 4.17] } },
+      8: { low11_20: 0.58, rows: { "-10": [0.72, 0.60], "-9": [0.90, 0.65], "-8": [1.12, 0.70], "-7": [1.40, 0.76], "-6": [1.75, 0.82], "-5": [2.19, 0.90], "-4": [2.74, 0.99], "-3": [3.42, 1.09], "-2": [4.27, 1.20], "-1": [5.34, 1.34], "0": [6.67, 1.67], "1": [7.34, 1.84], "2": [8.00, 2.00], "3": [8.67, 2.17], "4": [9.34, 2.34], "5": [10.00, 2.50], "6": [10.67, 2.67], "7": [11.34, 2.84], "8": [12.00, 3.00], "9": [12.67, 3.17], "10": [13.34, 3.34] } },
+      9: { low11_20: 0.43, rows: { "-10": [0.54, 0.45], "-9": [0.68, 0.49], "-8": [0.84, 0.53], "-7": [1.05, 0.57], "-6": [1.32, 0.62], "-5": [1.64, 0.68], "-4": [2.05, 0.74], "-3": [2.56, 0.82], "-2": [3.20, 0.90], "-1": [4.00, 1.00], "0": [5.00, 1.25], "1": [5.50, 1.38], "2": [6.00, 1.50], "3": [6.50, 1.63], "4": [7.00, 1.75], "5": [7.50, 1.88], "6": [8.00, 2.00], "7": [8.50, 2.13], "8": [9.00, 2.25], "9": [9.50, 2.38], "10": [10.00, 2.50] } },
+      10: { low11_20: 0.35, rows: { "-10": [0.43, 0.36], "-9": [0.54, 0.39], "-8": [0.68, 0.42], "-7": [0.84, 0.46], "-6": [1.05, 0.50], "-5": [1.32, 0.54], "-4": [1.64, 0.60], "-3": [2.05, 0.66], "-2": [2.56, 0.72], "-1": [3.20, 0.80], "0": [4.00, 1.00], "1": [4.40, 1.10], "2": [4.80, 1.20], "3": [5.20, 1.30], "4": [5.60, 1.40], "5": [6.00, 1.50], "6": [6.40, 1.60], "7": [6.80, 1.70], "8": [7.20, 1.80], "9": [7.60, 1.90], "10": [8.00, 2.00] } },
+      11: { low11_20: 0.18, rows: { "-10": [0.22, 0.18], "-9": [0.27, 0.20], "-8": [0.34, 0.21], "-7": [0.42, 0.23], "-6": [0.53, 0.25], "-5": [0.66, 0.27], "-4": [0.82, 0.30], "-3": [1.03, 0.33], "-2": [1.28, 0.36], "-1": [1.60, 0.40], "0": [2.00, 0.50], "1": [2.20, 0.55], "2": [2.40, 0.60], "3": [2.60, 0.65], "4": [2.80, 0.70], "5": [3.00, 0.75], "6": [3.20, 0.80], "7": [3.40, 0.85], "8": [3.60, 0.90], "9": [3.80, 0.95], "10": [4.00, 1.00] } },
+      12: { low11_20: 0.12, rows: { "-10": [0.15, 0.12], "-9": [0.18, 0.13], "-8": [0.23, 0.14], "-7": [0.28, 0.16], "-6": [0.35, 0.17], "-5": [0.44, 0.18], "-4": [0.55, 0.20], "-3": [0.69, 0.22], "-2": [0.86, 0.24], "-1": [1.07, 0.27], "0": [1.34, 0.34], "1": [1.47, 0.37], "2": [1.60, 0.40], "3": [1.74, 0.44], "4": [1.87, 0.47], "5": [2.00, 0.50], "6": [2.14, 0.54], "7": [2.27, 0.57], "8": [2.40, 0.60], "9": [2.54, 0.64], "10": [2.67, 0.67] } },
+      13: { low11_20: 0.04, rows: { "-10": [0.05, 0.04], "-9": [0.06, 0.05], "-8": [0.08, 0.05], "-7": [0.10, 0.06], "-6": [0.12, 0.06], "-5": [0.15, 0.06], "-4": [0.19, 0.07], "-3": [0.23, 0.08], "-2": [0.29, 0.08], "-1": [0.36, 0.09], "0": [0.45, 0.12], "1": [0.49, 0.13], "2": [0.54, 0.14], "3": [0.58, 0.15], "4": [0.63, 0.16], "5": [0.67, 0.17], "6": [0.72, 0.18], "7": [0.76, 0.19], "8": [0.80, 0.20], "9": [0.85, 0.22], "10": [0.89, 0.23] } },
+      14: { low11_20: 0.02, rows: { "-10": [0.03, 0.02], "-9": [0.03, 0.03], "-8": [0.04, 0.03], "-7": [0.05, 0.03], "-6": [0.06, 0.03], "-5": [0.08, 0.03], "-4": [0.10, 0.04], "-3": [0.12, 0.04], "-2": [0.15, 0.04], "-1": [0.18, 0.05], "0": [0.23, 0.06], "1": [0.25, 0.07], "2": [0.27, 0.07], "3": [0.29, 0.08], "4": [0.32, 0.08], "5": [0.34, 0.09], "6": [0.36, 0.09], "7": [0.38, 0.10], "8": [0.40, 0.10], "9": [0.43, 0.11], "10": [0.45, 0.12] } },
+    };
+
+    function getSlotProbability(stageIdx, targetOvr, slot) {
+      if (!slot || slot.ovr === "" || slot.ovr === null || isNaN(slot.ovr)) return 0;
+      if (slot.grade === "" || slot.grade === null || isNaN(slot.grade)) return 0;
+      const matGrade = Math.max(0, Math.min(15, parseInt(slot.grade, 10)));
+      const fullProb = STAGE_META[stageIdx].fullProb;
+
+      if (slot.isSame === "O") {
+        const row = SAME_CARD_PROB_TABLE[stageIdx];
+        return row ? (row[matGrade] || 0) : 0;
+      }
+
+      const diff = parseInt(slot.ovr, 10) - parseInt(targetOvr, 10);
+      if (diff <= -21) return 0;
+      const tbl = DIFF_CARD_TABLE[stageIdx];
+      if (!tbl) return 0;
+      if (diff <= -11) return tbl.low11_20;
+
+      const clampedDiff = Math.min(10, diff);
+      const pair = tbl.rows[String(clampedDiff)];
+      if (!pair) return 0;
+      const [base0, step] = pair;
+      return Math.min(fullProb, Math.round((base0 + matGrade * step) * 10000) / 10000);
+    }
+
+    /***********************************************************************
+     * 2. PRE-POPULATED FIMOBOOK MATERIAL PRICES (OVR 136 ~ 152)
+     ***********************************************************************/
+    const DEFAULT_MARKET_PRICES = {
+      136: {
+        bestPrice: 8470699,
+        combos: [
+          { baseOvr: 133, grade: 3, price: 8470699 },
+          { baseOvr: 134, grade: 2, price: 9860775 },
+          { baseOvr: 135, grade: 1, price: 10660530 },
+        ]
+      },
+      137: {
+        bestPrice: 10338676,
+        combos: [
+          { baseOvr: 133, grade: 4, price: 10338676 },
+          { baseOvr: 134, grade: 3, price: 11452519 },
+          { baseOvr: 135, grade: 2, price: 11758481 },
+          { baseOvr: 136, grade: 1, price: 15782814 },
+        ]
+      },
+      138: {
+        bestPrice: 13225194,
+        combos: [
+          { baseOvr: 134, grade: 4, price: 13225194 },
+          { baseOvr: 135, grade: 3, price: 14078445 },
+          { baseOvr: 136, grade: 2, price: 18123729 },
+          { baseOvr: 137, grade: 1, price: 26332946 },
+        ]
+      },
+      139: {
+        bestPrice: 17509302,
+        combos: [
+          { baseOvr: 134, grade: 5, price: 17509302 },
+          { baseOvr: 135, grade: 4, price: 17680919 },
+          { baseOvr: 136, grade: 3, price: 21553220 },
+          { baseOvr: 137, grade: 2, price: 29800388 },
+          { baseOvr: 138, grade: 1, price: 39928629 },
+        ]
+      },
+      140: {
+        bestPrice: 25509690,
+        combos: [
+          { baseOvr: 134, grade: 6, price: 25509690 },
+          { baseOvr: 135, grade: 5, price: 27055124 },
+          { baseOvr: 136, grade: 4, price: 28174237 },
+          { baseOvr: 137, grade: 3, price: 36685271 },
+          { baseOvr: 138, grade: 2, price: 46691129 },
+          { baseOvr: 139, grade: 1, price: 93501826 },
+        ]
+      },
+      141: {
+        bestPrice: 39205763,
+        combos: [
+          { baseOvr: 134, grade: 7, price: 58054651 },
+          { baseOvr: 135, grade: 6, price: 41017314 },
+          { baseOvr: 136, grade: 5, price: 39205763 },
+          { baseOvr: 137, grade: 4, price: 47065891 },
+          { baseOvr: 138, grade: 3, price: 55964516 },
+          { baseOvr: 139, grade: 2, price: 103035160 },
+          { baseOvr: 140, grade: 1, price: 168189560 },
+        ]
+      },
+      142: {
+        bestPrice: 63514237,
+        combos: [
+          { baseOvr: 134, grade: 8, price: 107314341 },
+          { baseOvr: 135, grade: 7, price: 88568198 },
+          { baseOvr: 136, grade: 6, price: 63514237 },
+          { baseOvr: 137, grade: 5, price: 68599225 },
+          { baseOvr: 138, grade: 4, price: 75933871 },
+          { baseOvr: 139, grade: 3, price: 120588584 },
+          { baseOvr: 140, grade: 2, price: 185536264 },
+          { baseOvr: 141, grade: 1, price: 193430539 },
+        ]
+      },
+      143: {
+        bestPrice: 107188760,
+        combos: [
+          { baseOvr: 134, grade: 9, price: 193040698 },
+          { baseOvr: 135, grade: 8, price: 154134629 },
+          { baseOvr: 136, grade: 7, price: 125354915 },
+          { baseOvr: 137, grade: 6, price: 107188760 },
+          { baseOvr: 138, grade: 5, price: 111183468 },
+          { baseOvr: 139, grade: 4, price: 150950685 },
+          { baseOvr: 140, grade: 3, price: 212121429 },
+          { baseOvr: 141, grade: 2, price: 209586826 },
+          { baseOvr: 142, grade: 1, price: 344881944 },
+        ]
+      },
+      144: {
+        bestPrice: 167564516,
+        combos: [
+          { baseOvr: 135, grade: 9, price: 276314488 },
+          { baseOvr: 136, grade: 8, price: 216698305 },
+          { baseOvr: 137, grade: 7, price: 199674419 },
+          { baseOvr: 138, grade: 6, price: 167564516 },
+          { baseOvr: 139, grade: 5, price: 200424658 },
+          { baseOvr: 140, grade: 4, price: 253170330 },
+          { baseOvr: 141, grade: 3, price: 242461078 },
+          { baseOvr: 142, grade: 2, price: 377569444 },
+          { baseOvr: 143, grade: 1, price: 384507937 },
+        ]
+      },
+      145: {
+        bestPrice: 284598174,
+        combos: [
+          { baseOvr: 136, grade: 9, price: 375091525 },
+          { baseOvr: 137, grade: 8, price: 314643411 },
+          { baseOvr: 138, grade: 7, price: 288016129 },
+          { baseOvr: 139, grade: 6, price: 284598174 },
+          { baseOvr: 140, grade: 5, price: 319934066 },
+          { baseOvr: 141, grade: 4, price: 297383234 },
+          { baseOvr: 142, grade: 3, price: 428527778 },
+          { baseOvr: 143, grade: 2, price: 424349206 },
+          { baseOvr: 144, grade: 1, price: 785250000 },
+        ]
+      },
+      146: {
+        bestPrice: 395502994,
+        combos: [
+          { baseOvr: 137, grade: 9, price: 515224806 },
+          { baseOvr: 138, grade: 8, price: 450875000 },
+          { baseOvr: 139, grade: 7, price: 452648402 },
+          { baseOvr: 140, grade: 6, price: 428725275 },
+          { baseOvr: 141, grade: 5, price: 395502994 },
+          { baseOvr: 142, grade: 4, price: 504333333 },
+          { baseOvr: 143, grade: 3, price: 495380952 },
+          { baseOvr: 144, grade: 2, price: 848911765 },
+          { baseOvr: 145, grade: 1, price: 800157895 },
+        ]
+      },
+      147: {
+        bestPrice: 518994012,
+        combos: [
+          { baseOvr: 138, grade: 9, price: 712330645 },
+          { baseOvr: 139, grade: 8, price: 689461187 },
+          { baseOvr: 140, grade: 7, price: 612027473 },
+          { baseOvr: 141, grade: 6, price: 518994012 },
+          { baseOvr: 142, grade: 5, price: 612493056 },
+          { baseOvr: 143, grade: 4, price: 599436508 },
+          { baseOvr: 144, grade: 3, price: 946911765 },
+          { baseOvr: 145, grade: 2, price: 878631579 },
+          { baseOvr: 146, grade: 1, price: 2026250000 },
+        ]
+      },
+      148: {
+        bestPrice: 716904762,
+        combos: [
+          { baseOvr: 139, grade: 9, price: 1081954338 },
+          { baseOvr: 140, grade: 8, price: 923428571 },
+          { baseOvr: 141, grade: 7, price: 794227545 },
+          { baseOvr: 142, grade: 6, price: 765291667 },
+          { baseOvr: 143, grade: 5, price: 716904762 },
+          { baseOvr: 144, grade: 4, price: 1103308824 },
+          { baseOvr: 145, grade: 3, price: 958789474 },
+          { baseOvr: 146, grade: 2, price: 2263333333 },
+          { baseOvr: 147, grade: 1, price: 1982857143 },
+        ]
+      },
+      149: {
+        bestPrice: 892603175,
+        combos: [
+          { baseOvr: 140, grade: 9, price: 1476510989 },
+          { baseOvr: 141, grade: 8, price: 1196113772 },
+          { baseOvr: 142, grade: 7, price: 1129416667 },
+          { baseOvr: 143, grade: 6, price: 892603175 },
+          { baseOvr: 144, grade: 5, price: 1329691176 },
+          { baseOvr: 145, grade: 4, price: 1093052632 },
+          { baseOvr: 146, grade: 3, price: 2707083333 },
+          { baseOvr: 147, grade: 2, price: 2167619048 },
+          { baseOvr: 148, grade: 1, price: 7490000000 },
+        ]
+      },
+      150: {
+        bestPrice: 1274325397,
+        combos: [
+          { baseOvr: 143, grade: 7, price: 1274325397 },
+        ]
+      },
+      151: {
+        bestPrice: 1993015873,
+        combos: [
+          { baseOvr: 142, grade: 9, price: 2929583333 },
+          { baseOvr: 143, grade: 8, price: 1993015873 },
+          { baseOvr: 144, grade: 7, price: 2555735294 },
+          { baseOvr: 145, grade: 6, price: 2249473684 },
+          { baseOvr: 146, grade: 5, price: 4507916667 },
+          { baseOvr: 147, grade: 4, price: 3004761905 },
+          { baseOvr: 148, grade: 3, price: 9480000000 },
+          { baseOvr: 149, grade: 2, price: "표본 부족" },
+          { baseOvr: 150, grade: 1, price: "표본 부족" },
+        ]
+      },
+      152: {
+        bestPrice: 3339761905,
+        combos: [
+          { baseOvr: 143, grade: 9, price: 3339761905 },
+          { baseOvr: 144, grade: 8, price: 4111323529 },
+          { baseOvr: 145, grade: 7, price: 3797894737 },
+          { baseOvr: 146, grade: 6, price: 5607083333 },
+          { baseOvr: 147, grade: 5, price: 4039523810 },
+          { baseOvr: 148, grade: 4, price: 11166666667 },
+          { baseOvr: 149, grade: 3, price: "표본 부족" },
+          { baseOvr: 150, grade: 2, price: "표본 부족" },
+          { baseOvr: 151, grade: 1, price: "가격 없음" },
+        ]
+      }
+    };
+
+    /***********************************************************************
+     * 3. APPLICATION STATE & STORAGE
+     ***********************************************************************/
+    const ADMIN_ID = "vitae2904";
+    const ADMIN_PW = "nihil2941!";
+
+    let marketPrices = JSON.parse(localStorage.getItem("fcm_market_prices")) || JSON.parse(JSON.stringify(DEFAULT_MARKET_PRICES));
+    let isAdminLoggedIn = localStorage.getItem("fcm_admin_logged_in") === "true";
+    let pendingOcrItems = [];
+
+    function makeBlankSlot() {
+      return { ovr: "", grade: "", isSame: "X", sameCardPrice: "" };
+    }
+
+    function ensureSlotCapacity(arr, capacity) {
+      const next = Array.isArray(arr) ? arr.slice(0, capacity) : [];
+      while (next.length < capacity) {
+        next.push(makeBlankSlot());
+      }
+      return next;
+    }
+
+    let unifiedSlots = Array.from({ length: 9 }, () => makeBlankSlot());
+    let perStageSlots = {};
+    for (let s = 0; s < 15; s++) {
+      perStageSlots[s] = Array.from({ length: STAGE_META[s].maxSlots }, () => makeBlankSlot());
+    }
+
+    window.syncMarketPricesFromCloud = function(cloudData) {
+      if (cloudData && typeof cloudData === "object") {
+        marketPrices = cloudData;
+        localStorage.setItem("fcm_market_prices", JSON.stringify(marketPrices));
+        if (isAdminLoggedIn) {
+          renderPublicPriceTable();
+          renderAdminPriceList();
+        }
+        recalculateAll();
+      }
+    };
+
+    function persistMarketPrices() {
+      localStorage.setItem("fcm_market_prices", JSON.stringify(marketPrices));
+      if (window.FirebaseBridge && window.FirebaseBridge.db) {
+        window.FirebaseBridge.pushPrices(marketPrices);
+      }
+    }
+
+    /***********************************************************************
+     * 4. PRICE RESOLUTION ENGINE (85% DISCOUNT, MISSING DATA, TREND ESTIMATE)
+     ***********************************************************************/
+    function resolveMaterialPrice(slot) {
+      if (!slot || slot.ovr === "" || slot.ovr === null || isNaN(slot.ovr)) {
+        return { status: "empty", rawPrice: 0, effectivePrice: 0 };
+      }
+
+      if (slot.isSame === "O") {
+        const directRaw = parseNumber(slot.sameCardPrice);
+        if (!directRaw || directRaw <= 0) {
+          return { status: "missing", rawPrice: 0, effectivePrice: 0, reason: "시세 자료 없음" };
+        }
+        return {
+          status: "direct",
+          rawPrice: directRaw,
+          effectivePrice: Math.round(directRaw * 0.85)
+        };
+      }
+
+      const ovr = parseInt(slot.ovr, 10);
+      const grade = slot.grade === "" || slot.grade === null ? 0 : parseInt(slot.grade, 10);
+
+      // 1) Exact combo match in stored FimoBook tables
+      for (const effKey of Object.keys(marketPrices)) {
+        const entry = marketPrices[effKey];
+        if (entry && Array.isArray(entry.combos)) {
+          const exact = entry.combos.find(c => parseInt(c.baseOvr, 10) === ovr && parseInt(c.grade, 10) === grade);
+          if (exact) {
+            if (exact.price === "표본 부족" || exact.price === "가격 없음") {
+              return { status: "missing", rawPrice: 0, effectivePrice: 0, reason: exact.price };
+            }
+            const raw = Number(exact.price);
+            return { status: "exact", rawPrice: raw, effectivePrice: Math.round(raw * 0.85) };
+          }
+        }
+      }
+
+      // 2) Top-level OVR entry for grade 0
+      if (grade === 0 && marketPrices[ovr]) {
+        const bp = marketPrices[ovr].bestPrice;
+        if (bp === "표본 부족" || bp === "가격 없음") {
+          return { status: "missing", rawPrice: 0, effectivePrice: 0, reason: bp };
+        }
+        const raw = Number(bp);
+        return { status: "exact", rawPrice: raw, effectivePrice: Math.round(raw * 0.85) };
+      }
+
+      // 3) Estimate from nearby effective OVR (baseOvr + grade) combo multiplier trend
+      const effectiveOvr = ovr + grade;
+      if (marketPrices[effectiveOvr] && typeof marketPrices[effectiveOvr].bestPrice === "number") {
+        const entry = marketPrices[effectiveOvr];
+        const validCombos = (entry.combos || []).filter(c => typeof c.price === "number");
+        let estimatedRaw = entry.bestPrice;
+        if (validCombos.length >= 2) {
+          const avgRatio = validCombos.reduce((acc, c) => acc + (c.price / entry.bestPrice), 0) / validCombos.length;
+          estimatedRaw = Math.round(entry.bestPrice * avgRatio);
+        }
+        return { status: "estimated", rawPrice: estimatedRaw, effectivePrice: Math.round(estimatedRaw * 0.85) };
+      }
+
+      // 4) Extrapolate / Interpolate from known OVR price multipliers
+      const knownOvrs = Object.keys(marketPrices)
+        .map(Number)
+        .filter(k => typeof marketPrices[k].bestPrice === "number")
+        .sort((a, b) => a - b);
+
+      if (knownOvrs.length >= 2) {
+        if (effectiveOvr <= knownOvrs[0]) {
+          const p0 = marketPrices[knownOvrs[0]].bestPrice;
+          const p1 = marketPrices[knownOvrs[1]].bestPrice;
+          const ratio = Math.max(1.05, Math.pow(p1 / p0, 1 / (knownOvrs[1] - knownOvrs[0])));
+          const est = Math.round(p0 / Math.pow(ratio, knownOvrs[0] - effectiveOvr));
+          return { status: "estimated", rawPrice: est, effectivePrice: Math.round(est * 0.85) };
+        } else if (effectiveOvr >= knownOvrs[knownOvrs.length - 1]) {
+          const n = knownOvrs.length;
+          const pPrev = marketPrices[knownOvrs[n - 2]].bestPrice;
+          const pLast = marketPrices[knownOvrs[n - 1]].bestPrice;
+          const ratio = Math.max(1.1, Math.pow(pLast / pPrev, 1 / (knownOvrs[n - 1] - knownOvrs[n - 2])));
+          const est = Math.round(pLast * Math.pow(ratio, effectiveOvr - knownOvrs[n - 1]));
+          return { status: "estimated", rawPrice: est, effectivePrice: Math.round(est * 0.85) };
+        } else {
+          let lower = knownOvrs[0], upper = knownOvrs[knownOvrs.length - 1];
+          for (let i = 0; i < knownOvrs.length - 1; i++) {
+            if (knownOvrs[i] <= effectiveOvr && effectiveOvr <= knownOvrs[i + 1]) {
+              lower = knownOvrs[i];
+              upper = knownOvrs[i + 1];
+              break;
+            }
+          }
+          const t = (effectiveOvr - lower) / (upper - lower);
+          const pL = marketPrices[lower].bestPrice;
+          const pU = marketPrices[upper].bestPrice;
+          const est = Math.round(pL * Math.pow(pU / pL, t));
+          return { status: "estimated", rawPrice: est, effectivePrice: Math.round(est * 0.85) };
+        }
+      }
+
+      return { status: "missing", rawPrice: 0, effectivePrice: 0, reason: "시세 자료 없음" };
+    }
+
+    /***********************************************************************
+     * 5. MARKOV CHAIN EXPECTED VALUE SOLVER (+1 SUCCESS / -1 FAILURE)
+     ***********************************************************************/
+    function solveMarkovExpectation(targetGrade, stageStats) {
+      const N = targetGrade;
+      if (N <= 0) return { attempts: [], cards: [], cost: [] };
+
+      function solveSystem(rhsArray) {
+        const A = Array.from({ length: N }, () => Array(N).fill(0));
+        const b = rhsArray.slice();
+
+        for (let k = 0; k < N; k++) {
+          const p = stageStats[k].prob;
+          if (p <= 0) return null;
+
+          if (k === 0) {
+            A[0][0] = p;
+            if (N > 1) A[0][1] = -p;
+          } else {
+            A[k][k - 1] = -(1 - p);
+            A[k][k] = 1;
+            if (k + 1 < N) A[k][k + 1] = -p;
+          }
+        }
+
+        for (let i = 0; i < N; i++) {
+          let maxRow = i;
+          for (let r = i + 1; r < N; r++) {
+            if (Math.abs(A[r][i]) > Math.abs(A[maxRow][i])) maxRow = r;
+          }
+          [A[i], A[maxRow]] = [A[maxRow], A[i]];
+          [b[i], b[maxRow]] = [b[maxRow], b[i]];
+
+          if (Math.abs(A[i][i]) < 1e-12) return null;
+
+          for (let r = i + 1; r < N; r++) {
+            const factor = A[r][i] / A[i][i];
+            for (let c = i; c < N; c++) A[r][c] -= factor * A[i][c];
+            b[r] -= factor * b[i];
+          }
+        }
+
+        const x = Array(N).fill(0);
+        for (let i = N - 1; i >= 0; i--) {
+          let sum = b[i];
+          for (let c = i + 1; c < N; c++) sum -= A[i][c] * x[c];
+          x[i] = sum / A[i][i];
+        }
+        return x;
+      }
+
+      return {
+        attempts: solveSystem(Array(N).fill(1)),
+        cards: solveSystem(stageStats.map(st => st.cardCount)),
+        cost: solveSystem(stageStats.map(st => st.attemptCost))
+      };
+    }
+
+    /***********************************************************************
+     * 6. UI INITIALIZATION, BULK FILL & AUTOMATIC MAX SLOTS
+     ***********************************************************************/
+    function initSelectOptions() {
+      const startSel = document.getElementById("start-grade");
+      const targetSel = document.getElementById("target-grade");
+      const adminGrade = document.getElementById("admin-add-grade");
+      const bulkOvr = document.getElementById("bulk-ovr");
+      const bulkGrade = document.getElementById("bulk-grade");
+
+      for (let g = 0; g <= 14; g++) {
+        startSel.add(new Option(`${g}진`, g));
+      }
+      for (let g = 1; g <= 15; g++) {
+        targetSel.add(new Option(`${g}진`, g));
+      }
+      for (let g = 0; g <= 15; g++) {
+        adminGrade.add(new Option(`${g}진`, g));
+        bulkGrade.add(new Option(`${g}진`, g));
+      }
+      for (let o = 120; o <= 165; o++) {
+        bulkOvr.add(new Option(`${o}`, o));
+      }
+    }
+
+    function getSingleModeSlotCount() {
+      const startVal = document.getElementById("start-grade").value;
+      const targetVal = document.getElementById("target-grade").value;
+      const sStart = startVal === "" ? 0 : parseInt(startVal, 10);
+      const sEnd = targetVal === "" ? 15 : parseInt(targetVal, 10);
+
+      if (sEnd <= sStart) return 9;
+      let maxSlots = 1;
+      for (let s = sStart; s < sEnd; s++) {
+        if (STAGE_META[s] && STAGE_META[s].maxSlots > maxSlots) {
+          maxSlots = STAGE_META[s].maxSlots;
+        }
+      }
+      return maxSlots;
+    }
+
+    function handleGradeRangeChange() {
+      const startVal = document.getElementById("start-grade").value;
+      const targetVal = document.getElementById("target-grade").value;
+      if (startVal !== "" && targetVal !== "") {
+        const s = parseInt(startVal, 10);
+        const t = parseInt(targetVal, 10);
+        if (t <= s && s < 15) {
+          document.getElementById("target-grade").value = String(s + 1);
+        }
+      }
+      syncBulkStageScopeOptions();
+      renderMaterialSlots();
+      recalculateAll();
+    }
+
+    function togglePerStageMode() {
+      syncBulkStageScopeOptions();
+      renderMaterialSlots();
+      recalculateAll();
+    }
+
+    function syncBulkStageScopeOptions() {
+      const isPerStage = document.getElementById("per-stage-mode").checked;
+      const scopeSel = document.getElementById("bulk-target-scope");
+      if (!isPerStage) {
+        scopeSel.classList.add("hidden");
+        return;
+      }
+      scopeSel.classList.remove("hidden");
+      const startVal = document.getElementById("start-grade").value;
+      const targetVal = document.getElementById("target-grade").value;
+      const sStart = startVal === "" ? 0 : parseInt(startVal, 10);
+      const sEnd = targetVal === "" ? 15 : parseInt(targetVal, 10);
+
+      scopeSel.innerHTML = `<option value="ALL">선택 범위 전체 구간</option>`;
+      for (let s = sStart; s < sEnd; s++) {
+        scopeSel.add(new Option(`${STAGE_META[s].label} (${STAGE_META[s].maxSlots}칸)`, String(s)));
+      }
+    }
+
+    function handleBulkSameVisibility() {
+      const isSame = document.getElementById("bulk-same").value === "O";
+      const priceInput = document.getElementById("bulk-same-price");
+      const gradeVal = document.getElementById("bulk-grade").value;
+      priceInput.classList.toggle("hidden", !isSame);
+      if (isSame) {
+        priceInput.placeholder = gradeVal !== "" ? `${gradeVal}진가 입력 (MP)` : "동일카드 시세(MP)";
+      }
+    }
+
+    function applyBulkMaterials() {
+      const ovrVal = document.getElementById("bulk-ovr").value;
+      const gradeVal = document.getElementById("bulk-grade").value;
+      const isSame = document.getElementById("bulk-same").value;
+      const samePrice = document.getElementById("bulk-same-price").value;
+
+      if (ovrVal === "" && gradeVal === "" && isSame === "X") {
+        return showToast("일괄 투입할 재료 OVR 또는 등급을 선택해 주세요.", "info");
+      }
+
+      const template = {
+        ovr: ovrVal === "" ? "" : parseInt(ovrVal, 10),
+        grade: gradeVal === "" ? "" : parseInt(gradeVal, 10),
+        isSame,
+        sameCardPrice: isSame === "O" ? samePrice : ""
+      };
+
+      const isPerStage = document.getElementById("per-stage-mode").checked;
+      if (!isPerStage) {
+        const cap = getSingleModeSlotCount();
+        unifiedSlots = ensureSlotCapacity(unifiedSlots, cap).map(() => ({ ...template }));
+      } else {
+        const scopeVal = document.getElementById("bulk-target-scope").value;
+        if (scopeVal !== "ALL") {
+          const s = parseInt(scopeVal, 10);
+          const cap = STAGE_META[s].maxSlots;
+          perStageSlots[s] = ensureSlotCapacity(perStageSlots[s], cap).map(() => ({ ...template }));
+        } else {
+          const startVal = document.getElementById("start-grade").value;
+          const targetVal = document.getElementById("target-grade").value;
+          const sStart = startVal === "" ? 0 : parseInt(startVal, 10);
+          const sEnd = targetVal === "" ? 15 : parseInt(targetVal, 10);
+          for (let s = sStart; s < sEnd; s++) {
+            const cap = STAGE_META[s].maxSlots;
+            perStageSlots[s] = ensureSlotCapacity(perStageSlots[s], cap).map(() => ({ ...template }));
+          }
+        }
+      }
+
+      renderMaterialSlots();
+      recalculateAll();
+      showToast("진화 재료가 슬롯에 일괄 투입되었습니다.", "success");
+    }
+
+    function resetMaterialSlots() {
+      unifiedSlots = Array.from({ length: 9 }, () => makeBlankSlot());
+      for (let s = 0; s < 15; s++) {
+        perStageSlots[s] = Array.from({ length: STAGE_META[s].maxSlots }, () => makeBlankSlot());
+      }
+      renderMaterialSlots();
+      recalculateAll();
+    }
+
+    function renderMaterialSlots() {
+      const container = document.getElementById("material-slots-container");
+      const isPerStage = document.getElementById("per-stage-mode").checked;
+      const targetVal = document.getElementById("target-grade").value;
+      const startVal = document.getElementById("start-grade").value;
+      const targetOvr = parseInt(document.getElementById("target-ovr").value, 10) || 0;
+      const infoEl = document.getElementById("slot-capacity-info");
+
+      container.innerHTML = "";
+
+      if (!isPerStage) {
+        const cap = getSingleModeSlotCount();
+        unifiedSlots = ensureSlotCapacity(unifiedSlots, cap);
+        infoEl.textContent = `최대 투입 가능 슬롯 ${cap}칸 자동 표시 (11진 이하 최대 6칸 · 12진 이상 최대 9칸)`;
+
+        const box = document.createElement("div");
+        box.className = "bg-slate-900/60 border border-slate-800 rounded-xl p-4";
+        const grid = document.createElement("div");
+        grid.className = "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5";
+
+        const previewStage = targetVal !== "" ? Math.max(0, Math.min(14, parseInt(targetVal, 10) - 1)) : 6;
+        unifiedSlots.forEach((slot, idx) => {
+          grid.appendChild(createSlotCard(slot, idx, previewStage, targetOvr, (updated) => {
+            unifiedSlots[idx] = updated;
+            renderMaterialSlots();
+            recalculateAll();
+          }));
+        });
+
+        box.appendChild(grid);
+        container.appendChild(box);
+      } else {
+        const sStart = startVal === "" ? 0 : parseInt(startVal, 10);
+        const sEnd = targetVal === "" ? 15 : parseInt(targetVal, 10);
+        infoEl.textContent = `구간별 최대 투입 가능 칸 수만큼 슬롯이 자동 펼쳐집니다.`;
+
+        for (let s = sStart; s < sEnd; s++) {
+          const meta = STAGE_META[s];
+          perStageSlots[s] = ensureSlotCapacity(perStageSlots[s], meta.maxSlots);
+          const stageList = perStageSlots[s];
+
+          const panel = document.createElement("div");
+          panel.className = "bg-slate-900/60 border border-slate-800 rounded-xl p-4";
+
+          const header = document.createElement("div");
+          header.className = "flex items-center justify-between mb-3 gap-2";
+          header.innerHTML = `
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-teal-500/20 text-teal-300 text-xs font-extrabold border border-teal-500/30">${meta.label}</span>
+              <span class="text-xs text-slate-400">최대 ${meta.maxSlots}칸</span>
+            </div>
+            <span id="stage-panel-prob-${s}" class="text-xs font-bold text-emerald-400">0.00%</span>
+          `;
+          panel.appendChild(header);
+
+          const grid = document.createElement("div");
+          grid.className = "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5";
+
+          stageList.forEach((slot, idx) => {
+            grid.appendChild(createSlotCard(slot, idx, s, targetOvr, (updated) => {
+              perStageSlots[s][idx] = updated;
+              renderMaterialSlots();
+              recalculateAll();
+            }));
+          });
+
+          panel.appendChild(grid);
+          container.appendChild(panel);
+        }
+      }
+    }
+
+    function createSlotCard(slot, idx, stageIdx, targetOvr, onChange) {
+      const prob = targetOvr > 0 ? getSlotProbability(stageIdx, targetOvr, slot) : 0;
+      const priceInfo = resolveMaterialPrice(slot);
+
+      const div = document.createElement("div");
+      div.className = "bg-slate-950 border border-slate-800 rounded-xl p-2.5 flex flex-col gap-2";
+
+      let ovrOpts = `<option value="">OVR</option>`;
+      for (let o = 120; o <= 165; o++) {
+        ovrOpts += `<option value="${o}" ${String(slot.ovr) === String(o) ? "selected" : ""}>${o}</option>`;
+      }
+
+      let gradeOpts = `<option value="">등급</option>`;
+      for (let g = 0; g <= 15; g++) {
+        gradeOpts += `<option value="${g}" ${String(slot.grade) === String(g) ? "selected" : ""}>${g}진</option>`;
+      }
+
+      const showSamePriceBox = slot.isSame === "O";
+      const sameGradeLabel = slot.grade !== "" ? `${slot.grade}진가` : "동일카드가";
+
+      let priceStatusHtml = `<span class="text-[11px] text-slate-600">-</span>`;
+      if (slot.ovr !== "") {
+        if (priceInfo.status === "missing") {
+          priceStatusHtml = `<span class="text-[11px] font-extrabold text-rose-400">시세 자료 없음</span>`;
+        } else if (priceInfo.status === "estimated") {
+          priceStatusHtml = `<span class="text-[11px] font-semibold text-amber-300">${formatShortMP(priceInfo.effectivePrice)} (예측)</span>`;
+        } else {
+          priceStatusHtml = `<span class="text-[11px] font-semibold text-slate-300">${formatShortMP(priceInfo.effectivePrice)}</span>`;
+        }
+      }
+
+      div.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold text-slate-400">슬롯 #${idx + 1}</span>
+          <span class="text-xs font-extrabold ${prob > 0 ? "text-emerald-400" : "text-slate-500"}">${targetOvr > 0 ? `+${prob.toFixed(4)}%` : "-"}</span>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <select data-field="ovr" class="bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-emerald-400">
+            ${ovrOpts}
+          </select>
+          <select data-field="grade" class="bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-emerald-400">
+            ${gradeOpts}
+          </select>
+          <select data-field="isSame" class="bg-slate-900 border ${slot.isSame === "O" ? "border-amber-400 text-amber-300" : "border-slate-700 text-slate-300"} rounded-lg px-1.5 py-1.5 text-xs font-bold focus:outline-none">
+            <option value="X" ${slot.isSame === "X" ? "selected" : ""}>동일 X</option>
+            <option value="O" ${slot.isSame === "O" ? "selected" : ""}>동일 O</option>
+          </select>
+        </div>
+        ${showSamePriceBox ? `
+          <div class="pt-1 border-t border-slate-800/80">
+            <label class="block text-[10px] font-semibold text-amber-300 mb-1">동일카드 ${sameGradeLabel} 입력 (MP)</label>
+            <input type="number" data-field="sameCardPrice" value="${slot.sameCardPrice || ""}" placeholder="시세 입력" min="0"
+              class="w-full bg-slate-900 border border-amber-500/50 rounded-lg px-2 py-1 text-xs font-bold text-amber-200 placeholder-slate-600 focus:outline-none" />
+          </div>
+        ` : ""}
+        <div class="flex items-center justify-between pt-0.5">
+          <span class="text-[10px] text-slate-500">적용 단가</span>
+          ${priceStatusHtml}
+        </div>
+      `;
+
+      div.querySelector('[data-field="ovr"]').addEventListener("change", (e) => {
+        onChange({ ...slot, ovr: e.target.value === "" ? "" : parseInt(e.target.value, 10) });
+      });
+      div.querySelector('[data-field="grade"]').addEventListener("change", (e) => {
+        onChange({ ...slot, grade: e.target.value === "" ? "" : parseInt(e.target.value, 10) });
+      });
+      div.querySelector('[data-field="isSame"]').addEventListener("change", (e) => {
+        onChange({ ...slot, isSame: e.target.value });
+      });
+      const sameInput = div.querySelector('[data-field="sameCardPrice"]');
+      if (sameInput) {
+        sameInput.addEventListener("input", (e) => {
+          slot.sameCardPrice = e.target.value;
+          recalculateAll();
+        });
+      }
+
+      return div;
+    }
+
+    /***********************************************************************
+     * 7. EXPECTED PROFIT CALCULATION
+     ***********************************************************************/
+    function recalculateAll() {
+      const ovrRaw = document.getElementById("target-ovr").value;
+      const startRaw = document.getElementById("start-grade").value;
+      const targetRaw = document.getElementById("target-grade").value;
+      const buyRaw = document.getElementById("buy-price").value;
+      const sellRaw = document.getElementById("sell-price").value;
+      const paybackRaw = document.getElementById("payback-rate").value;
+      const isPerStage = document.getElementById("per-stage-mode").checked;
+
+      const targetOvr = parseInt(ovrRaw, 10);
+      const startGrade = startRaw === "" ? null : parseInt(startRaw, 10);
+      const targetGrade = targetRaw === "" ? null : parseInt(targetRaw, 10);
+      const buyPrice = parseNumber(buyRaw);
+      const sellPrice = parseNumber(sellRaw);
+      const paybackRate = paybackRaw === "" ? 0 : parseFloat(paybackRaw);
+
+      const netPayoutRate = 0.70 + 0.30 * (paybackRate / 100);
+      const netPayout = sellRaw !== "" ? Math.floor(sellPrice * netPayoutRate) : null;
+
+      document.getElementById("net-payout-rate-text").textContent =
+        paybackRaw !== "" ? `실수령률: ${(netPayoutRate * 100).toFixed(2)}%` : "";
+      document.getElementById("res-payout-pct").textContent =
+        paybackRaw !== "" ? `${(netPayoutRate * 100).toFixed(2)}%` : "-";
+      document.getElementById("res-net-payout").textContent =
+        netPayout !== null ? formatKoreanMP(netPayout) : "-";
+      document.getElementById("res-buy-cost").textContent =
+        buyRaw !== "" ? formatKoreanMP(buyPrice) : "-";
+
+      const tbody = document.getElementById("stage-breakdown-body");
+      const missingAlert = document.getElementById("missing-price-alert");
+      const trendAlert = document.getElementById("trend-price-alert");
+      missingAlert.classList.add("hidden");
+      trendAlert.classList.add("hidden");
+
+      if (isNaN(targetOvr) || startGrade === null || targetGrade === null || targetGrade <= startGrade) {
+        document.getElementById("res-net-profit").textContent = "-";
+        document.getElementById("res-net-profit").className = "text-2xl sm:text-3xl font-black text-white tracking-tight";
+        document.getElementById("res-roi").textContent = "-";
+        document.getElementById("res-breakeven").textContent = "-";
+        document.getElementById("res-mat-cost").textContent = "-";
+        document.getElementById("res-exp-cards").textContent = "-";
+        document.getElementById("profit-status-badge").textContent = "입력 대기";
+        document.getElementById("profit-status-badge").className = "px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700";
+        tbody.innerHTML = `<tr><td colspan="3" class="py-4 px-3 text-center text-slate-500">기본 OVR, 시작·목표 등급 및 재료를 입력하세요.</td></tr>`;
+        return;
+      }
+
+      const stageStats = [];
+      let hasMissingData = false;
+      let missingList = [];
+      let hasEstimatedPrice = false;
+
+      for (let s = 0; s < targetGrade; s++) {
+        const meta = STAGE_META[s];
+        const slotsForStage = isPerStage
+          ? (perStageSlots[s >= startGrade ? s : startGrade] || []).slice(0, meta.maxSlots)
+          : unifiedSlots.slice(0, meta.maxSlots);
+
+        let probSum = 0;
+        let attemptCost = 0;
+        let cardCount = 0;
+        let stageMissing = false;
+
+        for (const sl of slotsForStage) {
+          if (sl && sl.ovr !== "" && sl.ovr !== null && !isNaN(sl.ovr)) {
+            cardCount += 1;
+            probSum += getSlotProbability(s, targetOvr, sl);
+            const pInfo = resolveMaterialPrice(sl);
+            if (pInfo.status === "missing") {
+              if (s >= startGrade) {
+                hasMissingData = true;
+                stageMissing = true;
+                const labelDesc = sl.isSame === "O" ? `동일카드 ${sl.ovr}·${sl.grade || 0}진` : `${sl.ovr}·${sl.grade || 0}진`;
+                missingList.push(`${labelDesc} (시세 자료 없음)`);
+              }
+            } else {
+              if (pInfo.status === "estimated" && s >= startGrade) {
+                hasEstimatedPrice = true;
+              }
+              attemptCost += pInfo.effectivePrice;
+            }
+          }
+        }
+
+        const cappedProbPct = Math.min(meta.fullProb, probSum);
+        if (isPerStage && s >= startGrade) {
+          const badge = document.getElementById(`stage-panel-prob-${s}`);
+          if (badge) badge.textContent = `${cappedProbPct.toFixed(4)}%`;
+        }
+
+        stageStats.push({
+          stage: s,
+          label: meta.label,
+          probPct: cappedProbPct,
+          prob: cappedProbPct / 100,
+          attemptCost,
+          cardCount,
+          stageMissing
+        });
+      }
+
+      if (hasMissingData) {
+        document.getElementById("missing-price-detail").textContent =
+          `시세 자료 없음: ${[...new Set(missingList)].join(", ")}`;
+        missingAlert.classList.remove("hidden");
+      } else if (hasEstimatedPrice) {
+        trendAlert.classList.remove("hidden");
+      }
+
+      const markov = solveMarkovExpectation(targetGrade, stageStats);
+      tbody.innerHTML = "";
+
+      if (hasMissingData) {
+        document.getElementById("res-net-profit").textContent = "시세 자료 없음";
+        document.getElementById("res-net-profit").className = "text-2xl sm:text-3xl font-black text-rose-400 tracking-tight";
+        document.getElementById("res-mat-cost").textContent = "시세 자료 없음";
+        document.getElementById("res-exp-cards").textContent = "시세 자료 없음";
+        document.getElementById("res-roi").textContent = "시세 자료 없음";
+        document.getElementById("res-breakeven").textContent = "시세 자료 없음";
+        document.getElementById("profit-status-badge").textContent = "시세 자료 없음";
+        document.getElementById("profit-status-badge").className = "px-2.5 py-1 rounded-lg text-xs font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40";
+      } else if (!markov || !markov.attempts) {
+        document.getElementById("res-net-profit").textContent = "성공률 0% (진화 불가)";
+        document.getElementById("res-net-profit").className = "text-xl sm:text-2xl font-black text-rose-400 tracking-tight";
+        document.getElementById("res-mat-cost").textContent = "-";
+        document.getElementById("res-exp-cards").textContent = "-";
+        document.getElementById("res-roi").textContent = "-";
+        document.getElementById("res-breakeven").textContent = "-";
+        document.getElementById("profit-status-badge").textContent = "확률 부족";
+        document.getElementById("profit-status-badge").className = "px-2.5 py-1 rounded-lg text-xs font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40";
+      } else {
+        const expCards = markov.cards[startGrade];
+        const expMatCost = Math.round(markov.cost[startGrade]);
+        const totalCost = buyPrice + expMatCost;
+        const netProfit = (netPayout !== null ? netPayout : 0) - totalCost;
+        const roi = totalCost > 0 ? (netProfit / totalCost) * 100 : 0;
+        const breakEven = netPayoutRate > 0 ? Math.ceil(totalCost / netPayoutRate) : 0;
+
+        const profitEl = document.getElementById("res-net-profit");
+        profitEl.textContent = `${netProfit >= 0 ? "+" : ""}${formatKoreanMP(netProfit)}`;
+        profitEl.className = `text-2xl sm:text-3xl font-black tracking-tight ${netProfit >= 0 ? "text-emerald-400" : "text-rose-400"}`;
+
+        document.getElementById("res-mat-cost").textContent = formatKoreanMP(expMatCost);
+        document.getElementById("res-exp-cards").textContent = `${expCards.toFixed(2)}장`;
+        document.getElementById("res-roi").textContent = totalCost > 0 ? `${roi >= 0 ? "+" : ""}${roi.toFixed(1)}%` : "-";
+        document.getElementById("res-breakeven").textContent = totalCost > 0 ? formatKoreanMP(breakEven) : "-";
+
+        const badge = document.getElementById("profit-status-badge");
+        if (netProfit > 0) {
+          badge.textContent = "수익 발생";
+          badge.className = "px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+        } else {
+          badge.textContent = "손실 예상";
+          badge.className = "px-2.5 py-1 rounded-lg text-xs font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40";
+        }
+      }
+
+      // Stage breakdown rows (NO "기대 시도" or "기대 재료비" column)
+      for (let s = startGrade; s < targetGrade; s++) {
+        const st = stageStats[s];
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-900/60";
+
+        tr.innerHTML = `
+          <td class="py-2 px-2.5 font-bold text-slate-200">${st.label}</td>
+          <td class="py-2 px-2.5 text-right font-bold text-emerald-400">${st.probPct.toFixed(2)}%</td>
+          <td class="py-2 px-2.5 text-right text-slate-300">${st.cardCount}칸</td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    /***********************************************************************
+     * 8. ADMIN-ONLY PRICE TABLE & OCR / FIREBASE MANAGEMENT
+     ***********************************************************************/
+    function renderPublicPriceTable() {
+      if (!isAdminLoggedIn) return;
+      const grid = document.getElementById("public-price-grid");
+      const filterVal = document.getElementById("filter-ovr-input").value.trim();
+      grid.innerHTML = "";
+
+      const ovrs = Object.keys(marketPrices)
+        .map(Number)
+        .filter(o => !filterVal || String(o).includes(filterVal))
+        .sort((a, b) => a - b);
+
+      for (const ovr of ovrs) {
+        const item = marketPrices[ovr];
+        const eff85 = typeof item.bestPrice === "number" ? Math.round(item.bestPrice * 0.85) : null;
+
+        const combosHtml = (item.combos || []).map(c => {
+          const isMissing = c.price === "표본 부족" || c.price === "가격 없음";
+          return `
+            <div class="flex items-center justify-between text-xs py-1 border-b border-slate-800/60 last:border-0">
+              <span class="text-slate-300 font-semibold">${c.baseOvr} · ${c.grade}진</span>
+              <span class="${isMissing ? "text-rose-400 font-bold" : "text-slate-200 font-semibold"}">
+                ${isMissing ? "시세 자료 없음" : formatNumberWithCommas(c.price)}
+              </span>
+            </div>
+          `;
+        }).join("");
+
+        const card = document.createElement("div");
+        card.className = "bg-slate-900/80 border border-slate-800 rounded-2xl p-4";
+        card.innerHTML = `
+          <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-800">
+            <span class="text-base font-black text-white">OVR ${ovr}</span>
+            <div class="text-right">
+              <div class="text-[11px] text-slate-400">원가: ${typeof item.bestPrice === "number" ? formatShortMP(item.bestPrice) : "시세 자료 없음"}</div>
+              <div class="text-xs font-extrabold text-emerald-400">85% 적용: ${eff85 !== null ? formatShortMP(eff85) : "시세 자료 없음"}</div>
+            </div>
+          </div>
+          <div class="space-y-1 max-h-48 overflow-y-auto">${combosHtml}</div>
+        `;
+        grid.appendChild(card);
+      }
+    }
+
+    function renderAdminPriceList() {
+      if (!isAdminLoggedIn) return;
+      const container = document.getElementById("admin-price-list");
+      container.innerHTML = "";
+
+      const ovrs = Object.keys(marketPrices).map(Number).sort((a, b) => a - b);
+      for (const ovr of ovrs) {
+        const item = marketPrices[ovr];
+        const rowsHtml = (item.combos || []).map((c, idx) => `
+          <div class="flex items-center justify-between gap-2 text-xs py-1 border-b border-slate-800/60 last:border-0">
+            <span class="text-slate-300 font-bold">${c.baseOvr} · ${c.grade}진</span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-200">${typeof c.price === "number" ? formatNumberWithCommas(c.price) : `<span class="text-rose-400 font-bold">시세 자료 없음</span>`}</span>
+              <button type="button" onclick="adminDeleteCombo(${ovr}, ${idx})" class="text-rose-400 hover:text-rose-300 px-1.5 py-0.5 rounded bg-rose-950/50 text-[10px] font-bold cursor-pointer">삭제</button>
+            </div>
+          </div>
+        `).join("");
+
+        const card = document.createElement("div");
+        card.className = "bg-slate-900/70 border border-slate-800 rounded-xl p-3.5";
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-2 pb-2 border-b border-slate-800">
+            <span class="font-extrabold text-sm text-amber-300">OVR ${ovr}</span>
+            <span class="text-[11px] text-slate-400">최저: ${typeof item.bestPrice === "number" ? formatShortMP(item.bestPrice) : "시세 자료 없음"}</span>
+          </div>
+          <div class="space-y-1 max-h-40 overflow-y-auto">${rowsHtml}</div>
+        `;
+        container.appendChild(card);
+      }
+    }
+
+    function adminAddManualEntry() {
+      if (!isAdminLoggedIn) return showToast("관리자 로그인 후 이용해 주세요.", "error");
+      const targetOvr = parseInt(document.getElementById("admin-add-target-ovr").value, 10);
+      const baseOvr = parseInt(document.getElementById("admin-add-base-ovr").value, 10);
+      const gradeVal = document.getElementById("admin-add-grade").value;
+      const rawInput = document.getElementById("admin-add-price").value.trim();
+
+      if (!targetOvr || !baseOvr || gradeVal === "" || !rawInput) {
+        return showToast("모든 항목을 입력해 주세요.", "error");
+      }
+      const grade = parseInt(gradeVal, 10);
+      let parsedPrice;
+      if (rawInput.includes("표본") || rawInput.includes("없음") || rawInput.includes("자료 없음")) {
+        parsedPrice = rawInput.includes("표본") ? "표본 부족" : "가격 없음";
+      } else {
+        parsedPrice = parseNumber(rawInput);
+        if (parsedPrice <= 0) return showToast("유효한 MP 가격 또는 상태를 입력하세요.", "error");
+      }
+
+      upsertMarketCombo(targetOvr, baseOvr, grade, parsedPrice);
+      persistMarketPrices();
+      renderPublicPriceTable();
+      renderAdminPriceList();
+      recalculateAll();
+      showToast("시세가 저장되었습니다.", "success");
+    }
+
+    function adminDeleteCombo(ovr, idx) {
+      if (!isAdminLoggedIn || !marketPrices[ovr]) return;
+      marketPrices[ovr].combos.splice(idx, 1);
+      if (marketPrices[ovr].combos.length === 0) {
+        delete marketPrices[ovr];
+      } else {
+        recomputeBestPrice(ovr);
+      }
+      persistMarketPrices();
+      renderPublicPriceTable();
+      renderAdminPriceList();
+      recalculateAll();
+    }
+
+    function resetDefaultPrices() {
+      if (!isAdminLoggedIn) return;
+      marketPrices = JSON.parse(JSON.stringify(DEFAULT_MARKET_PRICES));
+      persistMarketPrices();
+      renderPublicPriceTable();
+      renderAdminPriceList();
+      recalculateAll();
+      showToast("기본 시세표로 복원되었습니다.", "success");
+    }
+
+    function upsertMarketCombo(targetOvr, baseOvr, grade, price) {
+      if (!marketPrices[targetOvr]) {
+        marketPrices[targetOvr] = { bestPrice: price, combos: [] };
+      }
+      const existingIdx = marketPrices[targetOvr].combos.findIndex(
+        c => parseInt(c.baseOvr, 10) === baseOvr && parseInt(c.grade, 10) === grade
+      );
+      if (existingIdx >= 0) {
+        marketPrices[targetOvr].combos[existingIdx].price = price;
+      } else {
+        marketPrices[targetOvr].combos.push({ baseOvr, grade, price });
+      }
+      recomputeBestPrice(targetOvr);
+    }
+
+    function recomputeBestPrice(targetOvr) {
+      const entry = marketPrices[targetOvr];
+      if (!entry) return;
+      const numeric = entry.combos.map(c => c.price).filter(p => typeof p === "number" && p > 0);
+      entry.bestPrice = numeric.length > 0 ? Math.min(...numeric) : (entry.combos[0] ? entry.combos[0].price : 0);
+    }
+
+    async function handleOcrImageUpload(event) {
+      if (!isAdminLoggedIn) return showToast("관리자 로그인 후 이용해 주세요.", "error");
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+
+      const statusBox = document.getElementById("ocr-status-box");
+      const progressLabel = document.getElementById("ocr-progress-label");
+      const progressPct = document.getElementById("ocr-progress-pct");
+      const progressBar = document.getElementById("ocr-progress-bar");
+      const previewArea = document.getElementById("ocr-preview-area");
+
+      statusBox.classList.remove("hidden");
+      previewArea.classList.add("hidden");
+      pendingOcrItems = [];
+
+      try {
+        for (let i = 0; i < files.length; i++) {
+          progressLabel.textContent = `분석 중 (${i + 1}/${files.length}): ${files[i].name}`;
+          const res = await Tesseract.recognize(files[i], "kor+eng", {
+            logger: (m) => {
+              if (m.status === "recognizing text") {
+                const pct = Math.round(((i + m.progress) / files.length) * 100);
+                progressPct.textContent = `${pct}%`;
+                progressBar.style.width = `${pct}%`;
+              }
+            }
+          });
+          pendingOcrItems.push(...parseFimoBookOcrText(res.data.text));
+        }
+        progressLabel.textContent = `분석 완료 (${pendingOcrItems.length}건 추출)`;
+        progressPct.textContent = "100%";
+        progressBar.style.width = "100%";
+        renderOcrPreview();
+      } catch (err) {
+        console.error(err);
+        showToast("OCR 분석 중 오류가 발생했습니다.", "error");
+      } finally {
+        event.target.value = "";
+      }
+    }
+
+    function parseFimoBookOcrText(text) {
+      const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
+      const parsed = [];
+      let headerOvr = null;
+
+      for (const line of lines) {
+        const hMatch = line.match(/(1[2-6]\d)\s*진화\s*조합/);
+        if (hMatch) {
+          headerOvr = parseInt(hMatch[1], 10);
+          continue;
+        }
+        const rowMatch = line.match(/(1[2-6]\d)\s*[·.\-]\s*(\d{1,2})\s*진\D+([\d,]{6,}|표본\s*부족|가격\s*없음)/);
+        if (rowMatch) {
+          const baseOvr = parseInt(rowMatch[1], 10);
+          const grade = parseInt(rowMatch[2], 10);
+          const tok = rowMatch[3].replace(/\s+/g, "");
+          const price = tok.includes("표본") ? "표본 부족" : tok.includes("가격") ? "가격 없음" : parseNumber(tok);
+          parsed.push({ targetOvr: headerOvr || (baseOvr + grade), baseOvr, grade, price });
+        }
+      }
+      return parsed;
+    }
+
+    function renderOcrPreview() {
+      const previewArea = document.getElementById("ocr-preview-area");
+      const list = document.getElementById("ocr-preview-list");
+      document.getElementById("ocr-parsed-count").textContent = pendingOcrItems.length;
+      previewArea.classList.remove("hidden");
+
+      list.innerHTML = pendingOcrItems.length
+        ? pendingOcrItems.map(item => `
+            <div class="flex items-center justify-between bg-slate-900 px-2.5 py-1.5 rounded-lg">
+              <span class="text-slate-200 font-bold">OVR ${item.targetOvr} ← ${item.baseOvr}·${item.grade}진</span>
+              <span class="${typeof item.price === "number" ? "text-emerald-400 font-bold" : "text-rose-400 font-bold"}">
+                ${typeof item.price === "number" ? formatNumberWithCommas(item.price) : "시세 자료 없음"}
+              </span>
+            </div>
+          `).join("")
+        : `<p class="text-slate-400 text-center py-3">인식된 항목이 없습니다. 수동 추가를 이용해 주세요.</p>`;
+    }
+
+    function commitOcrResults() {
+      for (const item of pendingOcrItems) {
+        upsertMarketCombo(item.targetOvr, item.baseOvr, item.grade, item.price);
+      }
+      persistMarketPrices();
+      renderPublicPriceTable();
+      renderAdminPriceList();
+      recalculateAll();
+      document.getElementById("ocr-preview-area").classList.add("hidden");
+      showToast(`${pendingOcrItems.length}건이 시세표에 반영되었습니다.`, "success");
+      pendingOcrItems = [];
+    }
+
+    /***********************************************************************
+     * 9. UNIFIED ADMIN LOGIN, TABS & FIREBASE CONFIG
+     ***********************************************************************/
+    function updateAdminAuthUI() {
+      const area = document.getElementById("admin-auth-area");
+      const priceTab = document.getElementById("tab-btn-pricetable");
+      const adminTab = document.getElementById("tab-btn-admin");
+
+      priceTab.classList.toggle("hidden", !isAdminLoggedIn);
+      adminTab.classList.toggle("hidden", !isAdminLoggedIn);
+
+      if (!isAdminLoggedIn) {
+        switchMainTab("calculator");
+        area.innerHTML = `
+          <button type="button" onclick="openAdminLoginModal()"
+            class="px-3 py-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl text-xs font-extrabold transition cursor-pointer">
+            관리자 로그인
+          </button>
+        `;
+      } else {
+        area.innerHTML = `
+          <span class="text-xs font-bold text-amber-400 bg-slate-900 border border-amber-500/30 px-2.5 py-1.5 rounded-xl">
+            관리자 (${ADMIN_ID})
+          </span>
+          <button type="button" onclick="logoutAdmin()"
+            class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold transition cursor-pointer">
+            로그아웃
+          </button>
+        `;
+      }
+    }
+
+    function openAdminLoginModal() {
+      document.getElementById("admin-login-id").value = "";
+      document.getElementById("admin-login-pw").value = "";
+      document.getElementById("admin-login-modal").classList.remove("hidden");
+    }
+
+    function closeAdminLoginModal() {
+      document.getElementById("admin-login-modal").classList.add("hidden");
+    }
+
+    function handleAdminLoginSubmit(e) {
+      e.preventDefault();
+      const inputId = document.getElementById("admin-login-id").value.trim();
+      const inputPw = document.getElementById("admin-login-pw").value;
+
+      if (inputId === ADMIN_ID && inputPw === ADMIN_PW) {
+        isAdminLoggedIn = true;
+        localStorage.setItem("fcm_admin_logged_in", "true");
+        updateAdminAuthUI();
+        closeAdminLoginModal();
+        showToast("관리자 계정으로 로그인되었습니다.", "success");
+      } else {
+        showToast("관리자 아이디 또는 비밀번호가 일치하지 않습니다.", "error");
+      }
+    }
+
+    function logoutAdmin() {
+      isAdminLoggedIn = false;
+      localStorage.removeItem("fcm_admin_logged_in");
+      updateAdminAuthUI();
+      showToast("관리자 로그아웃되었습니다.", "info");
+    }
+
+    function switchMainTab(tabName) {
+      if ((tabName === "pricetable" || tabName === "admin") && !isAdminLoggedIn) {
+        tabName = "calculator";
+      }
+
+      const tabs = ["calculator", "pricetable", "admin"];
+      tabs.forEach(t => {
+        const view = document.getElementById(`view-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tabName) {
+          view.classList.remove("hidden");
+          if (t === "admin") view.classList.add("flex");
+          btn.className = t === "admin"
+            ? "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-amber-400 text-slate-950 transition cursor-pointer"
+            : "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-500 text-slate-950 transition cursor-pointer";
+        } else {
+          view.classList.add("hidden");
+          view.classList.remove("flex");
+          if (!btn.classList.contains("hidden")) {
+            btn.className = t === "admin"
+              ? "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-amber-400 hover:bg-slate-800 transition cursor-pointer"
+              : "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition cursor-pointer";
+          }
+        }
+      });
+
+      if (tabName === "pricetable") renderPublicPriceTable();
+      if (tabName === "admin") {
+        const cfgTextarea = document.getElementById("firebase-config-input");
+        if (cfgTextarea && window.getActiveFirebaseConfig) {
+          cfgTextarea.value = JSON.stringify(window.getActiveFirebaseConfig(), null, 2);
+        }
+        renderAdminPriceList();
+      }
+    }
+
+    function saveFirebaseConfig() {
+      if (!isAdminLoggedIn) return;
+      const raw = document.getElementById("firebase-config-input").value.trim();
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed.apiKey || !parsed.projectId) {
+          return showToast("apiKey와 projectId가 포함된 JSON을 입력해 주세요.", "error");
+        }
+        localStorage.setItem("fcm_firebase_config", JSON.stringify(parsed));
+        if (window.FirebaseBridge && window.FirebaseBridge.init(parsed)) {
+          window.FirebaseBridge.pushPrices(marketPrices);
+          window.updateFirebaseStatusUI(true);
+          showToast("Firebase 클라우드 동기화가 연결되었습니다.", "success");
+        }
+      } catch (e) {
+        showToast("올바른 JSON 형식으로 입력해 주세요.", "error");
+      }
+    }
+
+    function clearFirebaseConfig() {
+      if (!isAdminLoggedIn) return;
+      localStorage.removeItem("fcm_firebase_config");
+      const defaultCfg = window.DEFAULT_FIREBASE_CONFIG;
+      const cfgTextarea = document.getElementById("firebase-config-input");
+      if (cfgTextarea && defaultCfg) {
+        cfgTextarea.value = JSON.stringify(defaultCfg, null, 2);
+      }
+      if (window.FirebaseBridge && defaultCfg && window.FirebaseBridge.init(defaultCfg)) {
+        window.updateFirebaseStatusUI(true);
+      }
+      showToast("내장된 기본 Firebase 설정으로 복원되었습니다.", "info");
+    }
+
+    window.updateFirebaseStatusUI = function(connected) {
+      const badge = document.getElementById("firebase-status-badge");
+      if (!badge) return;
+      if (connected) {
+        badge.textContent = "Firebase 연결됨";
+        badge.className = "text-[11px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2.5 py-1 rounded-lg font-bold";
+      } else {
+        badge.textContent = "로컬 저장소 모드";
+        badge.className = "text-[11px] bg-slate-800 text-slate-300 px-2.5 py-1 rounded-lg font-bold";
+      }
+    };
+
+    /***********************************************************************
+     * 10. FORMATTING & TOAST HELPERS
+     ***********************************************************************/
+    function parseNumber(val) {
+      if (typeof val === "number") return val;
+      if (!val) return 0;
+      const digits = String(val).replace(/[^0-9]/g, "");
+      return digits ? parseInt(digits, 10) : 0;
+    }
+
+    function formatNumberWithCommas(num) {
+      if (num === null || num === undefined || isNaN(num)) return "0";
+      return Number(num).toLocaleString("ko-KR");
+    }
+
+    function updatePriceHelper(inputId, helperId) {
+      const val = document.getElementById(inputId).value;
+      const helper = document.getElementById(helperId);
+      helper.textContent = val !== "" ? formatKoreanMP(parseNumber(val)) : "";
+    }
+
+    function formatKoreanMP(num) {
+      if (isNaN(num) || num === 0) return "0 MP";
+      const sign = num < 0 ? "-" : "";
+      const abs = Math.abs(Math.round(num));
+      const jo = Math.floor(abs / 1_000_000_000_000);
+      const eok = Math.floor((abs % 1_000_000_000_000) / 100_000_000);
+      const man = Math.floor((abs % 100_000_000) / 10_000);
+      const rest = abs % 10_000;
+
+      const parts = [];
+      if (jo > 0) parts.push(`${jo.toLocaleString()}조`);
+      if (eok > 0) parts.push(`${eok.toLocaleString()}억`);
+      if (man > 0) parts.push(`${man.toLocaleString()}만`);
+      if (parts.length === 0 && rest > 0) parts.push(`${rest.toLocaleString()}`);
+      return `${sign}${parts.join(" ")} MP`;
+    }
+
+    function formatShortMP(num) {
+      if (isNaN(num) || num === 0) return "0";
+      const abs = Math.abs(Math.round(num));
+      if (abs >= 100_000_000) return `${(num / 100_000_000).toFixed(2)}억`;
+      if (abs >= 10_000) return `${Math.round(num / 10_000).toLocaleString()}만`;
+      return `${num.toLocaleString()}`;
+    }
+
+    function showToast(msg, type = "info") {
+      const container = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      const styles = {
+        success: "bg-emerald-950/95 border-emerald-500/60 text-emerald-200",
+        error: "bg-rose-950/95 border-rose-500/60 text-rose-200",
+        info: "bg-slate-900/95 border-slate-700 text-slate-200"
+      };
+      el.className = `pointer-events-auto border ${styles[type] || styles.info} px-4 py-3 rounded-xl shadow-2xl text-xs font-semibold transition-all duration-300`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initSelectOptions();
+      updateAdminAuthUI();
+      renderMaterialSlots();
+      recalculateAll();
+    });
+  </script>
+</body>
+</html>
