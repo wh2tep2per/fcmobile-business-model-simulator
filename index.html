@@ -50,11 +50,14 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <!-- Admin-Only Tabs -->
         <nav class="flex bg-slate-900 p-1 rounded-xl border border-slate-800">
           <button type="button" onclick="switchMainTab('calculator')" id="tab-btn-calculator"
             class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-500 text-slate-950 transition cursor-pointer">
             수익 계산기
+          </button>
+          <button type="button" onclick="switchMainTab('community')" id="tab-btn-community"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition cursor-pointer">
+            커뮤니티
           </button>
           <button type="button" onclick="switchMainTab('pricetable')" id="tab-btn-pricetable"
             class="hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition cursor-pointer">
@@ -81,7 +84,7 @@
       <!-- Left Column: Inputs & Material Slots -->
       <div class="lg:col-span-7 flex flex-col gap-6 min-w-0">
 
-        <!-- 1. 대상 선수 및 이적시장 거래 조건 (All 6 fields start completely blank) -->
+        <!-- 1. 대상 선수 및 이적시장 거래 조건 -->
         <div class="bg-[#121a2d] border border-slate-800 rounded-2xl p-5 shadow-xl">
           <div class="flex items-center justify-between mb-4">
             <h2 class="text-base font-bold text-white flex items-center gap-2">
@@ -94,7 +97,6 @@
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-            <!-- 1) 선수 기본 OVR -->
             <div>
               <label for="target-ovr" class="block text-xs font-semibold text-slate-300 mb-1.5">선수 기본 OVR</label>
               <input type="number" id="target-ovr" value="" placeholder="예: 144" min="1" max="200"
@@ -102,7 +104,6 @@
                 class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm font-bold text-white placeholder-slate-600" />
             </div>
 
-            <!-- 2) 구매 진화 등급 (0~14) -->
             <div>
               <label for="start-grade" class="block text-xs font-semibold text-slate-300 mb-1.5">구매 진화 등급</label>
               <select id="start-grade" onchange="handleGradeRangeChange()"
@@ -111,7 +112,6 @@
               </select>
             </div>
 
-            <!-- 3) 구매가 (MP) -->
             <div>
               <label for="buy-price" class="block text-xs font-semibold text-slate-300 mb-1.5">구매가 (MP)</label>
               <input type="number" id="buy-price" value="" placeholder="MP 입력" min="0" step="1"
@@ -120,7 +120,6 @@
               <p id="buy-price-kr" class="text-[11px] text-slate-400 mt-1 min-h-[1rem]"></p>
             </div>
 
-            <!-- 4) 목표 진화 등급 (1~15) -->
             <div>
               <label for="target-grade" class="block text-xs font-semibold text-slate-300 mb-1.5">목표 진화 등급</label>
               <select id="target-grade" onchange="handleGradeRangeChange()"
@@ -129,7 +128,6 @@
               </select>
             </div>
 
-            <!-- 5) 목표 판매가 (MP) -->
             <div>
               <label for="sell-price" class="block text-xs font-semibold text-slate-300 mb-1.5">목표 판매가 (MP)</label>
               <input type="number" id="sell-price" value="" placeholder="MP 입력" min="0" step="1"
@@ -138,7 +136,6 @@
               <p id="sell-price-kr" class="text-[11px] text-amber-400/80 mt-1 min-h-[1rem]"></p>
             </div>
 
-            <!-- 6) 수수료 페이백 비율 (%) -->
             <div>
               <label for="payback-rate" class="block text-xs font-semibold text-slate-300 mb-1.5">수수료 페이백 비율 (%)</label>
               <div class="relative">
@@ -167,7 +164,6 @@
             </label>
           </div>
 
-          <!-- Bulk Fill & Reset Toolbar (No manual "+ 칸 추가" button needed; all max slots render automatically) -->
           <div class="flex flex-col gap-3 mb-4 bg-slate-900/70 border border-slate-800 rounded-xl p-3.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span id="slot-capacity-info" class="text-xs text-slate-400">
@@ -179,7 +175,6 @@
               </button>
             </div>
 
-            <!-- 진화 재료 일괄 투입 -->
             <div class="pt-2.5 border-t border-slate-800/80">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <span class="text-[11px] font-bold text-emerald-300">진화 재료 일괄 투입</span>
@@ -209,7 +204,6 @@
             </div>
           </div>
 
-          <!-- Slots Container -->
           <div id="material-slots-container" class="flex flex-col gap-4"></div>
         </div>
       </div>
@@ -217,28 +211,31 @@
       <!-- Right Column: Expected Profit Results -->
       <div class="lg:col-span-5 flex flex-col gap-6 min-w-0">
         <div class="bg-gradient-to-b from-[#162238] to-[#101726] border border-slate-700/80 rounded-2xl p-5 shadow-2xl lg:sticky lg:top-20">
-          <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center justify-between mb-4 gap-2">
             <h2 class="text-base font-bold text-white flex items-center gap-2">
               <span class="w-2 h-5 rounded-full bg-amber-400"></span>
               진화 기대 수익 결과
             </h2>
-            <span id="profit-status-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700">
-              입력 대기
-            </span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="openScrapModal()"
+                class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-teal-400 hover:bg-teal-300 text-slate-950 transition cursor-pointer">
+                커뮤니티 스크랩
+              </button>
+              <span id="profit-status-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700">
+                입력 대기
+              </span>
+            </div>
           </div>
 
-          <!-- Missing Data Alert -->
           <div id="missing-price-alert" class="hidden mb-4 p-3.5 rounded-xl bg-rose-950/75 border border-rose-500/50 text-rose-200 text-xs leading-relaxed">
             <div class="font-extrabold text-rose-300 mb-1">시세 자료 없음</div>
             <p id="missing-price-detail">선택한 재료의 시세 표본이 부족하거나 가격이 없어 시세 자료 없음으로 처리됩니다.</p>
           </div>
 
-          <!-- Trend Estimation Alert -->
           <div id="trend-price-alert" class="hidden mb-4 p-3 rounded-xl bg-amber-950/50 border border-amber-500/40 text-amber-200 text-xs">
             <span class="font-bold text-amber-300">추세 예측 반영:</span> 시세표에 없는 조합은 인접 조합의 가격 흐름을 바탕으로 예측 계산했습니다.
           </div>
 
-          <!-- Net Profit Box -->
           <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-4 mb-4">
             <div class="text-xs font-semibold text-slate-400 mb-1">최종 기대 순이익</div>
             <div id="res-net-profit" class="text-2xl sm:text-3xl font-black text-white tracking-tight">
@@ -250,7 +247,6 @@
             </div>
           </div>
 
-          <!-- Cost & Payout Breakdown -->
           <div class="space-y-2.5 text-sm mb-5">
             <div class="flex justify-between items-center py-1.5 border-b border-slate-800/70 gap-2">
               <span class="text-slate-400 text-xs">판매 실수령액 (<span id="res-payout-pct">-</span>)</span>
@@ -270,7 +266,6 @@
             </div>
           </div>
 
-          <!-- Stage Breakdown Table (No "기대 시도" or "기대 재료비" column) -->
           <div>
             <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2.5 flex items-center justify-between">
               <span>구간별 성공률 및 기댓값 상세</span>
@@ -297,13 +292,40 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 2: ADMIN-ONLY PRICE TABLE VIEW ==================== -->
+    <!-- ==================== TAB 2: COMMUNITY ==================== -->
+    <section id="view-community" class="hidden flex-col gap-6">
+      <div class="bg-[#121a2d] border border-slate-800 rounded-2xl p-5 shadow-xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-5 rounded-full bg-teal-400"></span>
+              진화 시뮬레이션 스크랩 커뮤니티
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">
+              시즌과 선수 이름으로 카드를 구분해 시뮬레이션 결과를 공유하고, 조회수와 댓글로 의견을 나눠보세요.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" id="community-search-input" placeholder="시즌·선수명 검색" oninput="renderCommunityPosts()"
+              class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-teal-400 focus:outline-none" />
+            <button type="button" onclick="openScrapModal(true)"
+              class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-teal-400 hover:bg-teal-300 text-slate-950 transition cursor-pointer">
+              새 글 작성
+            </button>
+          </div>
+        </div>
+
+        <div id="community-posts-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ADMIN-ONLY PRICE TABLE VIEW ==================== -->
     <section id="view-pricetable" class="hidden">
       <div class="bg-[#121a2d] border border-slate-800 rounded-2xl p-5 shadow-xl">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
           <div>
             <h2 class="text-lg font-bold text-white">피모북 진화재료 시세표 (관리자 전용)</h2>
-            <p class="text-xs text-slate-400 mt-0.5">계산 시 등록된 가격의 85%가 적용되며, 표본 부족·가격 없음은 '시세 자료 없음'으로 처리됩니다.</p>
+            <p class="text-xs text-slate-400 mt-0.5">일반 재료는 등록된 가격의 85%가 적용되며, 동일 재료 직접 입력가는 100% 그대로 반영됩니다.</p>
           </div>
           <input type="number" id="filter-ovr-input" placeholder="OVR 검색 (예: 141)" oninput="renderPublicPriceTable()"
             class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-emerald-400 focus:outline-none" />
@@ -312,7 +334,7 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 3: ADMIN-ONLY PRICE & FIREBASE MANAGEMENT ==================== -->
+    <!-- ==================== TAB 4: ADMIN-ONLY PRICE & FIREBASE MANAGEMENT ==================== -->
     <section id="view-admin" class="hidden flex-col gap-6">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
@@ -374,7 +396,7 @@
             <button type="button" onclick="saveFirebaseConfig()" class="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold rounded-xl text-xs transition cursor-pointer">
               Firebase 연결 저장
             </button>
-            <button type="button" onclick="clearFirebaseConfig()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold rounded-xl text-xs transition cursor-pointer">
+            <button type="button" onclick="clearFirebaseConfig()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold rounded-xl text-xs transition cursor-pointer">
               기본 설정 복원
             </button>
           </div>
@@ -427,6 +449,92 @@
     </section>
   </main>
 
+  <!-- Scrap / Create Community Post Modal -->
+  <div id="scrap-post-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#121a2d] border border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="scrap-modal-title" class="text-lg font-extrabold text-teal-300">시뮬레이션 결과 스크랩</h3>
+        <button type="button" onclick="closeScrapModal()" class="text-slate-400 hover:text-white text-xl font-bold leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <form onsubmit="handleCreateCommunityPost(event)" class="space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="post-season" class="block text-xs font-semibold text-slate-300 mb-1">시즌 *</label>
+            <input type="text" id="post-season" required placeholder="예: 24TOTY, ICON, CC"
+              class="w-full bg-slate-950 border border-slate-700 focus:border-teal-400 focus:outline-none rounded-xl px-3 py-2 text-xs font-bold text-white placeholder-slate-600" />
+          </div>
+          <div>
+            <label for="post-player" class="block text-xs font-semibold text-slate-300 mb-1">선수 이름 *</label>
+            <input type="text" id="post-player" required placeholder="예: 손흥민, 굴리트"
+              class="w-full bg-slate-950 border border-slate-700 focus:border-teal-400 focus:outline-none rounded-xl px-3 py-2 text-xs font-bold text-white placeholder-slate-600" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="post-author" class="block text-xs font-semibold text-slate-300 mb-1">작성자 닉네임</label>
+            <input type="text" id="post-author" placeholder="예: 진화장인"
+              class="w-full bg-slate-950 border border-slate-700 focus:border-teal-400 focus:outline-none rounded-xl px-3 py-2 text-xs font-bold text-white placeholder-slate-600" />
+          </div>
+          <div>
+            <label for="post-title" class="block text-xs font-semibold text-slate-300 mb-1">제목</label>
+            <input type="text" id="post-title" placeholder="비워두면 자동 생성됩니다"
+              class="w-full bg-slate-950 border border-slate-700 focus:border-teal-400 focus:outline-none rounded-xl px-3 py-2 text-xs font-bold text-white placeholder-slate-600" />
+          </div>
+        </div>
+
+        <div id="post-sim-snapshot-preview" class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-300 space-y-1">
+          <div class="font-bold text-emerald-400 mb-1">첨부되는 시뮬레이션 요약</div>
+          <div id="snapshot-summary-text" class="text-slate-400">현재 계산기 입력값을 불러오는 중...</div>
+        </div>
+
+        <div>
+          <label for="post-content" class="block text-xs font-semibold text-slate-300 mb-1">메모 / 전략 공유</label>
+          <textarea id="post-content" rows="3" placeholder="재료 세팅 팁이나 시세 메모를 남겨주세요."
+            class="w-full bg-slate-950 border border-slate-700 focus:border-teal-400 focus:outline-none rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600"></textarea>
+        </div>
+
+        <button type="submit"
+          class="w-full py-2.5 bg-teal-400 hover:bg-teal-300 text-slate-950 font-extrabold rounded-xl text-sm transition cursor-pointer">
+          커뮤니티에 등록하기
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Community Post Detail & Comments Modal -->
+  <div id="post-detail-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#121a2d] border border-slate-700 rounded-2xl max-w-2xl w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div id="detail-post-header" class="min-w-0"></div>
+        <button type="button" onclick="closePostDetailModal()" class="text-slate-400 hover:text-white text-xl font-bold leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <div id="detail-post-body" class="space-y-4 mb-6"></div>
+
+      <!-- Comments Section -->
+      <div class="border-t border-slate-800 pt-4">
+        <h4 class="text-sm font-bold text-white mb-3">
+          댓글 <span id="detail-comment-count" class="text-teal-400">0</span>개
+        </h4>
+
+        <form onsubmit="handleAddComment(event)" class="flex flex-col sm:flex-row gap-2 mb-4">
+          <input type="text" id="comment-author-input" placeholder="닉네임 (선택)"
+            class="sm:w-32 bg-slate-950 border border-slate-700 focus:border-teal-400 focus:outline-none rounded-xl px-3 py-2 text-xs font-bold text-white placeholder-slate-600" />
+          <input type="text" id="comment-text-input" required placeholder="댓글을 입력하세요..."
+            class="flex-1 bg-slate-950 border border-slate-700 focus:border-teal-400 focus:outline-none rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600" />
+          <button type="submit"
+            class="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold rounded-xl text-xs transition cursor-pointer shrink-0">
+            댓글 등록
+          </button>
+        </form>
+
+        <div id="detail-comments-list" class="space-y-2 max-h-60 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Unified 관리자 로그인 Modal -->
   <div id="admin-login-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-[#121a2d] border border-slate-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
@@ -461,7 +569,7 @@
   <!-- Optional Firebase SDK Bridge (Firestore Sync with Built-in Default Config) -->
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, onSnapshot, collection, query, orderBy, updateDoc, increment, arrayUnion } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const DEFAULT_FIREBASE_CONFIG = {
       "apiKey": "AIzaSyADT5omJEyDHGf2qhHAcvAwUQgMLOkSd4U",
@@ -489,6 +597,7 @@
     window.FirebaseBridge = {
       db: null,
       unsub: null,
+      unsubPosts: null,
       init(config) {
         try {
           if (!config || !config.apiKey || !config.projectId) return false;
@@ -497,6 +606,7 @@
           const app = existing || initializeApp(config, appName);
           this.db = getFirestore(app);
           this.listenSharedPrices();
+          this.listenCommunityPosts();
           return true;
         } catch (err) {
           console.error("Firebase init failed:", err);
@@ -524,6 +634,44 @@
             } catch (e) {}
           }
         });
+      },
+      async saveCommunityPost(postObj) {
+        if (!this.db) return;
+        try {
+          await setDoc(doc(this.db, "fcmobile_sim", "community_posts", "items", postObj.id), postObj);
+        } catch (err) {
+          console.error("Firebase saveCommunityPost failed:", err);
+        }
+      },
+      async incrementPostViews(postId) {
+        if (!this.db) return;
+        try {
+          await updateDoc(doc(this.db, "fcmobile_sim", "community_posts", "items", postId), {
+            views: increment(1)
+          });
+        } catch (err) {
+          console.error("Firebase incrementPostViews failed:", err);
+        }
+      },
+      async addPostComment(postId, commentObj) {
+        if (!this.db) return;
+        try {
+          await updateDoc(doc(this.db, "fcmobile_sim", "community_posts", "items", postId), {
+            comments: arrayUnion(commentObj)
+          });
+        } catch (err) {
+          console.error("Firebase addPostComment failed:", err);
+        }
+      },
+      listenCommunityPosts() {
+        if (!this.db) return;
+        if (this.unsubPosts) this.unsubPosts();
+        const q = query(collection(this.db, "fcmobile_sim", "community_posts", "items"), orderBy("createdAt", "desc"));
+        this.unsubPosts = onSnapshot(q, (snap) => {
+          const list = [];
+          snap.forEach(d => list.push(d.data()));
+          window.syncCommunityPostsFromCloud(list);
+        }, () => {});
       }
     };
 
@@ -559,7 +707,6 @@
       { stage: 14, label: "14 → 15진", maxSlots: 9, fullProb: 2.0 },
     ];
 
-    // Same-card single-slot probability (%) for stage 0..14 and material grade 0..15
     const SAME_CARD_PROB_TABLE = {
       0:  [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100],
       1:  [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100],
@@ -578,7 +725,6 @@
       14: [0.46, 0.58, 0.70, 0.82, 0.94, 1.06, 1.18, 1.30, 1.42, 1.54, 1.66, 1.78, 1.90, 2.00, 2.00, 2.00],
     };
 
-    // Different-card base & step parameters across stages 0..14 and OVR diff -10..+10
     const DIFF_CARD_TABLE = {
       0: { low11_20: 8.59, rows: { "-10": [10.74, 8.93], "-9": [13.43, 9.62], "-8": [16.78, 10.41], "-7": [20.98, 11.29], "-6": [26.22, 12.30], "-5": [32.77, 13.45], "-4": [40.96, 14.76], "-3": [51.20, 16.27], "-2": [64.00, 18.00], "-1": [80.00, 20.00], "0": [100.00, 25.00], "1": [100.00, 25.00], "2": [100.00, 25.00], "3": [100.00, 25.00], "4": [100.00, 25.00], "5": [100.00, 25.00], "6": [100.00, 25.00], "7": [100.00, 25.00], "8": [100.00, 25.00], "9": [100.00, 25.00], "10": [100.00, 25.00] } },
       1: { low11_20: 4.30, rows: { "-10": [5.37, 4.47], "-9": [6.72, 4.81], "-8": [8.39, 5.21], "-7": [10.49, 5.65], "-6": [13.11, 6.15], "-5": [16.39, 6.73], "-4": [20.48, 7.38], "-3": [25.60, 8.14], "-2": [32.00, 9.00], "-1": [40.00, 10.00], "0": [50.00, 12.50], "1": [53.75, 13.44], "2": [57.50, 14.38], "3": [61.25, 15.32], "4": [65.00, 16.25], "5": [68.75, 17.19], "6": [72.50, 18.13], "7": [76.25, 19.07], "8": [80.00, 20.00], "9": [83.75, 20.94], "10": [87.50, 21.88] } },
@@ -840,6 +986,10 @@
     let marketPrices = JSON.parse(localStorage.getItem("fcm_market_prices")) || JSON.parse(JSON.stringify(DEFAULT_MARKET_PRICES));
     let isAdminLoggedIn = localStorage.getItem("fcm_admin_logged_in") === "true";
     let pendingOcrItems = [];
+    let communityPosts = JSON.parse(localStorage.getItem("fcm_community_posts")) || [];
+    let activeDetailPostId = null;
+    let viewedPostIds = new Set(JSON.parse(sessionStorage.getItem("fcm_viewed_posts") || "[]"));
+    let latestSimSnapshot = null;
 
     function makeBlankSlot() {
       return { ovr: "", grade: "", isSame: "X", sameCardPrice: "" };
@@ -871,6 +1021,17 @@
       }
     };
 
+    window.syncCommunityPostsFromCloud = function(cloudPosts) {
+      if (Array.isArray(cloudPosts)) {
+        communityPosts = cloudPosts.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        localStorage.setItem("fcm_community_posts", JSON.stringify(communityPosts));
+        renderCommunityPosts();
+        if (activeDetailPostId) {
+          renderPostDetailModal(activeDetailPostId, false);
+        }
+      }
+    };
+
     function persistMarketPrices() {
       localStorage.setItem("fcm_market_prices", JSON.stringify(marketPrices));
       if (window.FirebaseBridge && window.FirebaseBridge.db) {
@@ -878,14 +1039,19 @@
       }
     }
 
+    function persistCommunityPostsLocal() {
+      localStorage.setItem("fcm_community_posts", JSON.stringify(communityPosts));
+    }
+
     /***********************************************************************
-     * 4. PRICE RESOLUTION ENGINE (85% DISCOUNT, MISSING DATA, TREND ESTIMATE)
+     * 4. PRICE RESOLUTION ENGINE (SAME CARD = 100%, MARKET = 85% DISCOUNT)
      ***********************************************************************/
     function resolveMaterialPrice(slot) {
       if (!slot || slot.ovr === "" || slot.ovr === null || isNaN(slot.ovr)) {
         return { status: "empty", rawPrice: 0, effectivePrice: 0 };
       }
 
+      // 동일 재료(동일카드 O)는 사용자가 직접 입력한 가격을 100% 그대로 반영
       if (slot.isSame === "O") {
         const directRaw = parseNumber(slot.sameCardPrice);
         if (!directRaw || directRaw <= 0) {
@@ -894,14 +1060,13 @@
         return {
           status: "direct",
           rawPrice: directRaw,
-          effectivePrice: Math.round(directRaw * 0.85)
+          effectivePrice: Math.round(directRaw)
         };
       }
 
       const ovr = parseInt(slot.ovr, 10);
       const grade = slot.grade === "" || slot.grade === null ? 0 : parseInt(slot.grade, 10);
 
-      // 1) Exact combo match in stored FimoBook tables
       for (const effKey of Object.keys(marketPrices)) {
         const entry = marketPrices[effKey];
         if (entry && Array.isArray(entry.combos)) {
@@ -916,7 +1081,6 @@
         }
       }
 
-      // 2) Top-level OVR entry for grade 0
       if (grade === 0 && marketPrices[ovr]) {
         const bp = marketPrices[ovr].bestPrice;
         if (bp === "표본 부족" || bp === "가격 없음") {
@@ -926,7 +1090,6 @@
         return { status: "exact", rawPrice: raw, effectivePrice: Math.round(raw * 0.85) };
       }
 
-      // 3) Estimate from nearby effective OVR (baseOvr + grade) combo multiplier trend
       const effectiveOvr = ovr + grade;
       if (marketPrices[effectiveOvr] && typeof marketPrices[effectiveOvr].bestPrice === "number") {
         const entry = marketPrices[effectiveOvr];
@@ -939,7 +1102,6 @@
         return { status: "estimated", rawPrice: estimatedRaw, effectivePrice: Math.round(estimatedRaw * 0.85) };
       }
 
-      // 4) Extrapolate / Interpolate from known OVR price multipliers
       const knownOvrs = Object.keys(marketPrices)
         .map(Number)
         .filter(k => typeof marketPrices[k].bestPrice === "number")
@@ -1277,6 +1439,8 @@
       if (slot.ovr !== "") {
         if (priceInfo.status === "missing") {
           priceStatusHtml = `<span class="text-[11px] font-extrabold text-rose-400">시세 자료 없음</span>`;
+        } else if (priceInfo.status === "direct") {
+          priceStatusHtml = `<span class="text-[11px] font-bold text-amber-300">${formatShortMP(priceInfo.effectivePrice)} (100%)</span>`;
         } else if (priceInfo.status === "estimated") {
           priceStatusHtml = `<span class="text-[11px] font-semibold text-amber-300">${formatShortMP(priceInfo.effectivePrice)} (예측)</span>`;
         } else {
@@ -1303,7 +1467,7 @@
         </div>
         ${showSamePriceBox ? `
           <div class="pt-1 border-t border-slate-800/80">
-            <label class="block text-[10px] font-semibold text-amber-300 mb-1">동일카드 ${sameGradeLabel} 입력 (MP)</label>
+            <label class="block text-[10px] font-semibold text-amber-300 mb-1">동일카드 ${sameGradeLabel} 입력 (MP · 100% 반영)</label>
             <input type="number" data-field="sameCardPrice" value="${slot.sameCardPrice || ""}" placeholder="시세 입력" min="0"
               class="w-full bg-slate-900 border border-amber-500/50 rounded-lg px-2 py-1 text-xs font-bold text-amber-200 placeholder-slate-600 focus:outline-none" />
           </div>
@@ -1371,6 +1535,20 @@
       missingAlert.classList.add("hidden");
       trendAlert.classList.add("hidden");
 
+      latestSimSnapshot = {
+        targetOvr: isNaN(targetOvr) ? null : targetOvr,
+        startGrade,
+        targetGrade,
+        buyPrice: buyRaw !== "" ? buyPrice : null,
+        sellPrice: sellRaw !== "" ? sellPrice : null,
+        paybackRate: paybackRaw !== "" ? paybackRate : 0,
+        netProfitText: "-",
+        roiText: "-",
+        matCostText: "-",
+        expCardsText: "-",
+        stagesSummary: []
+      };
+
       if (isNaN(targetOvr) || startGrade === null || targetGrade === null || targetGrade <= startGrade) {
         document.getElementById("res-net-profit").textContent = "-";
         document.getElementById("res-net-profit").className = "text-2xl sm:text-3xl font-black text-white tracking-tight";
@@ -1398,7 +1576,6 @@
         let probSum = 0;
         let attemptCost = 0;
         let cardCount = 0;
-        let stageMissing = false;
 
         for (const sl of slotsForStage) {
           if (sl && sl.ovr !== "" && sl.ovr !== null && !isNaN(sl.ovr)) {
@@ -1408,7 +1585,6 @@
             if (pInfo.status === "missing") {
               if (s >= startGrade) {
                 hasMissingData = true;
-                stageMissing = true;
                 const labelDesc = sl.isSame === "O" ? `동일카드 ${sl.ovr}·${sl.grade || 0}진` : `${sl.ovr}·${sl.grade || 0}진`;
                 missingList.push(`${labelDesc} (시세 자료 없음)`);
               }
@@ -1433,8 +1609,7 @@
           probPct: cappedProbPct,
           prob: cappedProbPct / 100,
           attemptCost,
-          cardCount,
-          stageMissing
+          cardCount
         });
       }
 
@@ -1458,6 +1633,7 @@
         document.getElementById("res-breakeven").textContent = "시세 자료 없음";
         document.getElementById("profit-status-badge").textContent = "시세 자료 없음";
         document.getElementById("profit-status-badge").className = "px-2.5 py-1 rounded-lg text-xs font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40";
+        latestSimSnapshot.netProfitText = "시세 자료 없음";
       } else if (!markov || !markov.attempts) {
         document.getElementById("res-net-profit").textContent = "성공률 0% (진화 불가)";
         document.getElementById("res-net-profit").className = "text-xl sm:text-2xl font-black text-rose-400 tracking-tight";
@@ -1467,6 +1643,7 @@
         document.getElementById("res-breakeven").textContent = "-";
         document.getElementById("profit-status-badge").textContent = "확률 부족";
         document.getElementById("profit-status-badge").className = "px-2.5 py-1 rounded-lg text-xs font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40";
+        latestSimSnapshot.netProfitText = "성공률 0% (진화 불가)";
       } else {
         const expCards = markov.cards[startGrade];
         const expMatCost = Math.round(markov.cost[startGrade]);
@@ -1475,14 +1652,24 @@
         const roi = totalCost > 0 ? (netProfit / totalCost) * 100 : 0;
         const breakEven = netPayoutRate > 0 ? Math.ceil(totalCost / netPayoutRate) : 0;
 
+        const profitStr = `${netProfit >= 0 ? "+" : ""}${formatKoreanMP(netProfit)}`;
+        const roiStr = totalCost > 0 ? `${roi >= 0 ? "+" : ""}${roi.toFixed(1)}%` : "-";
+        const matCostStr = formatKoreanMP(expMatCost);
+        const expCardsStr = `${expCards.toFixed(2)}장`;
+
         const profitEl = document.getElementById("res-net-profit");
-        profitEl.textContent = `${netProfit >= 0 ? "+" : ""}${formatKoreanMP(netProfit)}`;
+        profitEl.textContent = profitStr;
         profitEl.className = `text-2xl sm:text-3xl font-black tracking-tight ${netProfit >= 0 ? "text-emerald-400" : "text-rose-400"}`;
 
-        document.getElementById("res-mat-cost").textContent = formatKoreanMP(expMatCost);
-        document.getElementById("res-exp-cards").textContent = `${expCards.toFixed(2)}장`;
-        document.getElementById("res-roi").textContent = totalCost > 0 ? `${roi >= 0 ? "+" : ""}${roi.toFixed(1)}%` : "-";
+        document.getElementById("res-mat-cost").textContent = matCostStr;
+        document.getElementById("res-exp-cards").textContent = expCardsStr;
+        document.getElementById("res-roi").textContent = roiStr;
         document.getElementById("res-breakeven").textContent = totalCost > 0 ? formatKoreanMP(breakEven) : "-";
+
+        latestSimSnapshot.netProfitText = profitStr;
+        latestSimSnapshot.roiText = roiStr;
+        latestSimSnapshot.matCostText = matCostStr;
+        latestSimSnapshot.expCardsText = expCardsStr;
 
         const badge = document.getElementById("profit-status-badge");
         if (netProfit > 0) {
@@ -1494,12 +1681,11 @@
         }
       }
 
-      // Stage breakdown rows (NO "기대 시도" or "기대 재료비" column)
       for (let s = startGrade; s < targetGrade; s++) {
         const st = stageStats[s];
+        latestSimSnapshot.stagesSummary.push(`${st.label} (${st.probPct.toFixed(2)}%, ${st.cardCount}칸)`);
         const tr = document.createElement("tr");
         tr.className = "hover:bg-slate-900/60";
-
         tr.innerHTML = `
           <td class="py-2 px-2.5 font-bold text-slate-200">${st.label}</td>
           <td class="py-2 px-2.5 text-right font-bold text-emerald-400">${st.probPct.toFixed(2)}%</td>
@@ -1510,7 +1696,280 @@
     }
 
     /***********************************************************************
-     * 8. ADMIN-ONLY PRICE TABLE & OCR / FIREBASE MANAGEMENT
+     * 8. COMMUNITY (SCRAP, SEASON & PLAYER NAME, VIEWS, COMMENTS)
+     ***********************************************************************/
+    function openScrapModal(isBlankMode = false) {
+      document.getElementById("post-season").value = "";
+      document.getElementById("post-player").value = "";
+      document.getElementById("post-author").value = localStorage.getItem("fcm_community_nickname") || "";
+      document.getElementById("post-title").value = "";
+      document.getElementById("post-content").value = "";
+
+      const summaryEl = document.getElementById("snapshot-summary-text");
+      const titleEl = document.getElementById("scrap-modal-title");
+
+      if (!isBlankMode && latestSimSnapshot && latestSimSnapshot.targetOvr && latestSimSnapshot.startGrade !== null && latestSimSnapshot.targetGrade !== null) {
+        titleEl.textContent = "시뮬레이션 결과 스크랩";
+        summaryEl.innerHTML = `
+          <div>대상: <strong class="text-white">OVR ${latestSimSnapshot.targetOvr} (${latestSimSnapshot.startGrade}진 → ${latestSimSnapshot.targetGrade}진)</strong></div>
+          <div>기대 순이익: <strong class="text-emerald-400">${latestSimSnapshot.netProfitText}</strong> · 수익률: <strong class="text-white">${latestSimSnapshot.roiText}</strong></div>
+          <div>기대 재료비: <strong class="text-rose-300">${latestSimSnapshot.matCostText}</strong> · 기대 재료 수: <strong class="text-teal-300">${latestSimSnapshot.expCardsText}</strong></div>
+        `;
+      } else {
+        titleEl.textContent = "커뮤니티 새 글 작성";
+        summaryEl.textContent = "계산기에 입력된 시뮬레이션 결과가 있으면 함께 첨부됩니다.";
+      }
+
+      document.getElementById("scrap-post-modal").classList.remove("hidden");
+    }
+
+    function closeScrapModal() {
+      document.getElementById("scrap-post-modal").classList.add("hidden");
+    }
+
+    async function handleCreateCommunityPost(e) {
+      e.preventDefault();
+      const season = document.getElementById("post-season").value.trim();
+      const player = document.getElementById("post-player").value.trim();
+      const author = (document.getElementById("post-author").value.trim() || "익명");
+      const rawTitle = document.getElementById("post-title").value.trim();
+      const content = document.getElementById("post-content").value.trim();
+
+      if (!season || !player) {
+        return showToast("시즌과 선수 이름을 모두 입력해 주세요.", "error");
+      }
+
+      localStorage.setItem("fcm_community_nickname", author);
+
+      const hasSim = latestSimSnapshot && latestSimSnapshot.targetOvr && latestSimSnapshot.startGrade !== null && latestSimSnapshot.targetGrade !== null;
+      const defaultTitle = hasSim
+        ? `[${season}] ${player} (${latestSimSnapshot.targetOvr} OVR · ${latestSimSnapshot.startGrade}→${latestSimSnapshot.targetGrade}진) ${latestSimSnapshot.netProfitText}`
+        : `[${season}] ${player} 진화 공유`;
+
+      const postObj = {
+        id: "post_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+        season,
+        player,
+        author,
+        title: rawTitle || defaultTitle,
+        content,
+        simSnapshot: hasSim ? { ...latestSimSnapshot } : null,
+        views: 0,
+        comments: [],
+        createdAt: Date.now()
+      };
+
+      communityPosts.unshift(postObj);
+      persistCommunityPostsLocal();
+      if (window.FirebaseBridge && window.FirebaseBridge.db) {
+        await window.FirebaseBridge.saveCommunityPost(postObj);
+      }
+
+      closeScrapModal();
+      switchMainTab("community");
+      renderCommunityPosts();
+      showToast("커뮤니티에 게시물이 등록되었습니다!", "success");
+    }
+
+    function renderCommunityPosts() {
+      const container = document.getElementById("community-posts-list");
+      if (!container) return;
+
+      const keyword = (document.getElementById("community-search-input")?.value || "").trim().toLowerCase();
+      const filtered = communityPosts.filter(p => {
+        if (!keyword) return true;
+        return (
+          String(p.season || "").toLowerCase().includes(keyword) ||
+          String(p.player || "").toLowerCase().includes(keyword) ||
+          String(p.title || "").toLowerCase().includes(keyword)
+        );
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full bg-slate-950/60 border border-slate-800 rounded-2xl p-8 text-center text-xs text-slate-400">
+            아직 등록된 글이 없습니다. 수익 계산기에서 <strong>커뮤니티 스크랩</strong>을 눌러 첫 글을 남겨보세요!
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(post => {
+        const commentCount = Array.isArray(post.comments) ? post.comments.length : 0;
+        const sim = post.simSnapshot;
+        return `
+          <article onclick="openPostDetailModal('${post.id}')"
+            class="bg-slate-950/80 hover:bg-slate-900/90 border border-slate-800 hover:border-teal-400/50 rounded-2xl p-4 transition cursor-pointer flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-1.5 mb-2">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-teal-500/20 text-teal-300 border border-teal-500/30">${escapeHtml(post.season)}</span>
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30">${escapeHtml(post.player)}</span>
+                ${sim && sim.targetOvr ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-800 text-slate-300">OVR ${sim.targetOvr} · ${sim.startGrade}→${sim.targetGrade}진</span>` : ""}
+              </div>
+              <h3 class="text-sm font-extrabold text-white line-clamp-1 mb-1">${escapeHtml(post.title)}</h3>
+              ${post.content ? `<p class="text-xs text-slate-400 line-clamp-2">${escapeHtml(post.content)}</p>` : ""}
+              ${sim && sim.netProfitText ? `
+                <div class="mt-2.5 pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                  <span class="text-slate-400">기대 순이익</span>
+                  <span class="font-extrabold text-emerald-400">${escapeHtml(sim.netProfitText)}</span>
+                </div>
+              ` : ""}
+            </div>
+
+            <div class="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-slate-800/60">
+              <span>작성자: <strong class="text-slate-300">${escapeHtml(post.author || "익명")}</strong> · ${formatRelativeTime(post.createdAt)}</span>
+              <div class="flex items-center gap-3 font-semibold">
+                <span>조회 ${Number(post.views || 0)}</span>
+                <span class="text-teal-300">댓글 ${commentCount}</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function openPostDetailModal(postId) {
+      const post = communityPosts.find(p => p.id === postId);
+      if (!post) return;
+      activeDetailPostId = postId;
+
+      if (!viewedPostIds.has(postId)) {
+        viewedPostIds.add(postId);
+        sessionStorage.setItem("fcm_viewed_posts", JSON.stringify([...viewedPostIds]));
+        post.views = Number(post.views || 0) + 1;
+        persistCommunityPostsLocal();
+        if (window.FirebaseBridge && window.FirebaseBridge.db) {
+          await window.FirebaseBridge.incrementPostViews(postId);
+        }
+      }
+
+      renderPostDetailModal(postId, true);
+      document.getElementById("post-detail-modal").classList.remove("hidden");
+    }
+
+    function renderPostDetailModal(postId, updateListViews) {
+      const post = communityPosts.find(p => p.id === postId);
+      if (!post) return;
+
+      const headerEl = document.getElementById("detail-post-header");
+      const bodyEl = document.getElementById("detail-post-body");
+      const commentsEl = document.getElementById("detail-comments-list");
+      const countEl = document.getElementById("detail-comment-count");
+
+      const comments = Array.isArray(post.comments) ? post.comments : [];
+      countEl.textContent = comments.length;
+
+      headerEl.innerHTML = `
+        <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+          <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-teal-500/20 text-teal-300 border border-teal-500/30">시즌: ${escapeHtml(post.season)}</span>
+          <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30">선수: ${escapeHtml(post.player)}</span>
+        </div>
+        <h3 class="text-lg font-extrabold text-white">${escapeHtml(post.title)}</h3>
+        <div class="text-xs text-slate-400 mt-1">
+          작성자 <strong class="text-slate-200">${escapeHtml(post.author || "익명")}</strong> · ${formatRelativeTime(post.createdAt)} · 조회 <strong class="text-white">${Number(post.views || 0)}</strong>
+        </div>
+      `;
+
+      const sim = post.simSnapshot;
+      bodyEl.innerHTML = `
+        ${post.content ? `<div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 text-xs text-slate-200 whitespace-pre-line leading-relaxed">${escapeHtml(post.content)}</div>` : ""}
+        ${sim && sim.targetOvr ? `
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2 text-xs">
+            <div class="font-extrabold text-emerald-400 mb-1">스크랩된 시뮬레이션 결과</div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="text-slate-400">대상 OVR / 구간: <strong class="text-white">${sim.targetOvr} (${sim.startGrade}진 → ${sim.targetGrade}진)</strong></div>
+              <div class="text-slate-400">기대 순이익: <strong class="text-emerald-400">${escapeHtml(sim.netProfitText || "-")}</strong></div>
+              <div class="text-slate-400">수익률: <strong class="text-white">${escapeHtml(sim.roiText || "-")}</strong></div>
+              <div class="text-slate-400">기대 재료비: <strong class="text-rose-300">${escapeHtml(sim.matCostText || "-")}</strong></div>
+              <div class="text-slate-400 col-span-2">기대 필요 재료 수: <strong class="text-teal-300">${escapeHtml(sim.expCardsText || "-")}</strong></div>
+            </div>
+            ${Array.isArray(sim.stagesSummary) && sim.stagesSummary.length > 0 ? `
+              <div class="pt-2 border-t border-slate-800/80 text-[11px] text-slate-400">
+                구간별: ${sim.stagesSummary.map(s => escapeHtml(s)).join(" · ")}
+              </div>
+            ` : ""}
+          </div>
+        ` : ""}
+      `;
+
+      commentsEl.innerHTML = comments.length
+        ? comments.map(c => `
+            <div class="bg-slate-950/80 border border-slate-800/80 rounded-xl p-3 text-xs">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-bold text-teal-300">${escapeHtml(c.author || "익명")}</span>
+                <span class="text-[11px] text-slate-500">${formatRelativeTime(c.createdAt)}</span>
+              </div>
+              <p class="text-slate-200 whitespace-pre-line">${escapeHtml(c.text)}</p>
+            </div>
+          `).join("")
+        : `<p class="text-xs text-slate-500 text-center py-3">첫 댓글을 남겨보세요.</p>`;
+
+      if (updateListViews) {
+        renderCommunityPosts();
+      }
+    }
+
+    function closePostDetailModal() {
+      activeDetailPostId = null;
+      document.getElementById("post-detail-modal").classList.add("hidden");
+    }
+
+    async function handleAddComment(e) {
+      e.preventDefault();
+      if (!activeDetailPostId) return;
+      const post = communityPosts.find(p => p.id === activeDetailPostId);
+      if (!post) return;
+
+      const authorInput = document.getElementById("comment-author-input");
+      const textInput = document.getElementById("comment-text-input");
+      const text = textInput.value.trim();
+      if (!text) return;
+
+      const author = (authorInput.value.trim() || localStorage.getItem("fcm_community_nickname") || "익명");
+      localStorage.setItem("fcm_community_nickname", author);
+
+      const commentObj = {
+        id: "cmt_" + Date.now(),
+        author,
+        text,
+        createdAt: Date.now()
+      };
+
+      if (!Array.isArray(post.comments)) post.comments = [];
+      post.comments.push(commentObj);
+      persistCommunityPostsLocal();
+
+      if (window.FirebaseBridge && window.FirebaseBridge.db) {
+        await window.FirebaseBridge.addPostComment(post.id, commentObj);
+      }
+
+      textInput.value = "";
+      renderPostDetailModal(post.id, true);
+      showToast("댓글이 등록되었습니다.", "success");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatRelativeTime(ts) {
+      if (!ts) return "";
+      const diffSec = Math.max(1, Math.floor((Date.now() - Number(ts)) / 1000));
+      if (diffSec < 60) return `${diffSec}초 전`;
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin}분 전`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr}시간 전`;
+      const diffDay = Math.floor(diffHr / 24);
+      return `${diffDay}일 전`;
+    }
+
+    /***********************************************************************
+     * 9. ADMIN-ONLY PRICE TABLE & OCR / FIREBASE MANAGEMENT
      ***********************************************************************/
     function renderPublicPriceTable() {
       if (!isAdminLoggedIn) return;
@@ -1755,7 +2214,7 @@
     }
 
     /***********************************************************************
-     * 9. UNIFIED ADMIN LOGIN, TABS & FIREBASE CONFIG
+     * 10. UNIFIED ADMIN LOGIN, TABS & FIREBASE CONFIG
      ***********************************************************************/
     function updateAdminAuthUI() {
       const area = document.getElementById("admin-auth-area");
@@ -1766,7 +2225,11 @@
       adminTab.classList.toggle("hidden", !isAdminLoggedIn);
 
       if (!isAdminLoggedIn) {
-        switchMainTab("calculator");
+        const currentViewAdmin = !document.getElementById("view-admin").classList.contains("hidden");
+        const currentViewPrice = !document.getElementById("view-pricetable").classList.contains("hidden");
+        if (currentViewAdmin || currentViewPrice) {
+          switchMainTab("calculator");
+        }
         area.innerHTML = `
           <button type="button" onclick="openAdminLoginModal()"
             class="px-3 py-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl text-xs font-extrabold transition cursor-pointer">
@@ -1824,13 +2287,13 @@
         tabName = "calculator";
       }
 
-      const tabs = ["calculator", "pricetable", "admin"];
+      const tabs = ["calculator", "community", "pricetable", "admin"];
       tabs.forEach(t => {
         const view = document.getElementById(`view-${t}`);
         const btn = document.getElementById(`tab-btn-${t}`);
         if (t === tabName) {
           view.classList.remove("hidden");
-          if (t === "admin") view.classList.add("flex");
+          if (t === "admin" || t === "community") view.classList.add("flex");
           btn.className = t === "admin"
             ? "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-amber-400 text-slate-950 transition cursor-pointer"
             : "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-500 text-slate-950 transition cursor-pointer";
@@ -1845,6 +2308,7 @@
         }
       });
 
+      if (tabName === "community") renderCommunityPosts();
       if (tabName === "pricetable") renderPublicPriceTable();
       if (tabName === "admin") {
         const cfgTextarea = document.getElementById("firebase-config-input");
@@ -1901,7 +2365,7 @@
     };
 
     /***********************************************************************
-     * 10. FORMATTING & TOAST HELPERS
+     * 11. FORMATTING & TOAST HELPERS
      ***********************************************************************/
     function parseNumber(val) {
       if (typeof val === "number") return val;
@@ -1967,6 +2431,7 @@
       initSelectOptions();
       updateAdminAuthUI();
       renderMaterialSlots();
+      renderCommunityPosts();
       recalculateAll();
     });
   </script>
